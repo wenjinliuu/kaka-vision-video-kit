@@ -76,7 +76,7 @@ Standard operating workflow for producing cinema-grade 1080×1920 @ 30fps vertic
 ## 4. Delivery Rules & Mandatory Pre-Delivery Checklist
 
 - **ZERO Large Files or Releases on GitHub**: NEVER upload `.mp4` or Pure HTML Releases to GitHub! GitHub (`wenjinliuu/kaka-vision-video-kit` `main`) stores ONLY lightweight source code, scripts, `scene.html`, and compressed episode hero JPGs.
-- **Direct Google Drive Delivery via `rclone`**: Upload finished MP4 & Pure HTML directly to `gdrive:kaka-vision-video-kit/episodes_1080p_mp4/` (`rclone copyto ...`), and move superseded Drive versions to Trash via `google_workspace` `update_drive_file(trashed=true)`.
+- **Direct Google Drive Delivery via `rclone`**: Upload finished MP4 & Pure HTML directly to `gdrive:kaka-vision-video-kit/episodes_1080p_mp4/` (`rclone copyto ...`), and move superseded Drive versions to Trash via `rclone deletefile` (Google Drive backend defaults to `--drive-use-trash=true`).
 - **Checklist**:
   - [ ] Audio audited by ear: zero polyphone errors, zero truncated segments, smooth BGM ducking, tasteful SFX.
   - [ ] Every keyframe visually audited at full 1080×1920 resolution: zero text clipping, zero card/subject overlap, zero stale canvas artifacts, grounded outro stance.
