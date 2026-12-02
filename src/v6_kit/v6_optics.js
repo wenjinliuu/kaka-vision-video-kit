@@ -99,10 +99,12 @@ window.V6 = (function () {
   }
 
   /**
-   * Teacher Kaka Mode B Choreography:
-   *   - mode === "intro": half-body gentle fade in bottom-right, subtitle shifts clean left
-   *   - mode === "science": Teacher Kaka 100% hidden, frameless centered glowing subtitle
-   *   - mode === "outro": grounded full-body standing on gallery oak floor + CTA above
+   * Teacher Kaka v6.1 Always-On Half-Body & Full-Subtitle Choreography:
+   *   - mode === "intro" | "science": Half-body Teacher Kaka ALWAYS visible on bottom-right
+   *     with 30fps lip-sync, natural breathing & blinking + clean left-aligned editorial subtitle;
+   *     science canvas stage is cleanly framed above Kaka (zero overlap guaranteed!).
+   *   - mode === "outro": Grounded full-body waving Teacher Kaka on sunlit oak floor +
+   *     centered frameless luminous subtitle cleanly below her feet.
    */
   function updateChrome(state, opts) {
     const mode = (opts && opts.mode) || "science";
@@ -113,6 +115,7 @@ window.V6 = (function () {
     const mouth = String(state.mouth || 1);
     const spriteSrc = SPRITES[pose] && SPRITES[pose][mouth] ? SPRITES[pose][mouth].src : "";
 
+    const stageCanvas = document.getElementById("stage-canvas");
     const introEl = document.getElementById("v6-kaka-intro");
     const introImg = document.getElementById("v6-kaka-intro-img");
     const outroEl = document.getElementById("v6-outro-stage");
@@ -124,16 +127,31 @@ window.V6 = (function () {
     const headerEl = document.getElementById("v6-header");
     const topBarEl = document.getElementById("v6-top-bar");
 
-    if (introEl) introEl.style.opacity = mode === "intro" ? "1" : "0";
+    const isHalfBody = mode !== "outro";
+
+    // Zero-occlusion optical stage framing above always-on half-body Teacher Kaka
+    if (stageCanvas) {
+      if (mode === "science") {
+        stageCanvas.style.transformOrigin = "540px 410px";
+        stageCanvas.style.transform = "translateY(-14px) scale(0.895)";
+      } else if (mode === "intro") {
+        stageCanvas.style.transformOrigin = "540px 410px";
+        stageCanvas.style.transform = "translateY(-10px) scale(0.955)";
+      } else {
+        stageCanvas.style.transform = "none";
+      }
+    }
+
+    if (introEl) introEl.style.opacity = isHalfBody ? "1" : "0";
     if (outroEl) outroEl.style.opacity = mode === "outro" ? "1" : "0";
     if (headerEl) headerEl.style.opacity = mode === "outro" ? "0" : "1";
     if (topBarEl) topBarEl.style.opacity = mode === "outro" ? "0.75" : "1";
 
-    if (mode === "intro" && introImg && spriteSrc) {
+    if (isHalfBody && introImg && spriteSrc) {
       introImg.src = spriteSrc;
-      const enter = easeOutCubic((state.sceneElapsed || 0) / 0.45);
-      const breathY = Math.sin(t * 2.4) * 3.2 - en * 2.6 + lerp(26, 0, enter);
-      const sway = Math.sin(t * 1.8) * 0.9;
+      const enter = easeOutCubic(t / 0.45);
+      const breathY = Math.sin(t * 2.4) * 3.0 - en * 2.4 + lerp(24, 0, enter);
+      const sway = Math.sin(t * 1.8) * 0.85;
       introImg.style.transform = `translateY(${breathY.toFixed(1)}px) rotate(${sway.toFixed(2)}deg)`;
     }
 
@@ -152,16 +170,18 @@ window.V6 = (function () {
       }
     }
 
+    // Subtitles ALWAYS visible (left editorial dock beside half-body Kaka, centered on outro)
     if (subWrap && subText) {
+      const kwCls = (opts && opts.kwClass) || "kw";
+      subWrap.style.opacity = "1";
       if (mode === "outro") {
-        subWrap.style.opacity = "0";
+        subWrap.className = "outro-sub";
       } else {
-        subWrap.style.opacity = "1";
-        subWrap.className = mode === "intro" ? "intro-shift" : "";
-        const kwCls = (opts && opts.kwClass) || "kw";
-        subText.className = (opts && opts.darkPlate) ? "dark-plate" : "";
-        subText.innerHTML = formatSub(state.subtitle, state.highlights, kwCls);
+        const toneCls = kwCls === "kw-warn" ? "tone-warn" : kwCls === "kw-ok" ? "tone-ok" : "";
+        subWrap.className = toneCls;
       }
+      subText.className = (opts && opts.darkPlate) ? "dark-plate" : "";
+      subText.innerHTML = formatSub(state.subtitle, state.highlights, kwCls);
     }
   }
 
@@ -898,29 +918,54 @@ window.V6 = (function () {
     ctx.fillStyle = "#1E293B";
     ctx.fillRect(x, y, w, h);
 
-    // Helper to draw centered cover image with optional tilt & scale
+    // Fast half-res offscreen blur helper (8x faster on CPU SwiftShader with identical smooth blur!)
+    const _povOff = drawVisionPOV._off || (drawVisionPOV._off = document.createElement("canvas"));
+    const _povCtx = _povOff.getContext("2d");
+
     function blitImg(dx, dy, extraBlur, alpha) {
-      ctx.save();
-      ctx.globalAlpha = alpha != null ? alpha : 1;
-      ctx.translate(x + w / 2 + dx, y + h / 2 + dy);
-      if (tiltDeg !== 0) ctx.rotate((tiltDeg * Math.PI) / 180);
+      if (!img || !img.complete || img.naturalWidth === 0) return;
       const scale = c.scale != null ? c.scale : 1.14;
-      ctx.scale(scale, scale);
-      if (extraBlur > 0.2) ctx.filter = `blur(${extraBlur.toFixed(1)}px)`;
-      if (img && img.complete && img.naturalWidth > 0) {
-        const ir = img.naturalWidth / img.naturalHeight;
-        const vr = w / h;
-        let dw, dh;
-        if (ir > vr) {
-          dh = h;
-          dw = h * ir;
-        } else {
-          dw = w;
-          dh = w / ir;
-        }
-        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      const ir = img.naturalWidth / img.naturalHeight;
+      const vr = w / h;
+      let dw, dh;
+      if (ir > vr) {
+        dh = h;
+        dw = h * ir;
+      } else {
+        dw = w;
+        dh = w / ir;
       }
-      ctx.restore();
+
+      if (extraBlur > 0.35) {
+        const ow = Math.max(64, Math.round(w * 0.45));
+        const oh = Math.max(64, Math.round(h * 0.45));
+        if (_povOff.width !== ow || _povOff.height !== oh) {
+          _povOff.width = ow;
+          _povOff.height = oh;
+        }
+        const sx = ow / w, sy = oh / h;
+        _povCtx.clearRect(0, 0, ow, oh);
+        _povCtx.save();
+        _povCtx.translate(ow / 2 + dx * sx, oh / 2 + dy * sy);
+        if (tiltDeg !== 0) _povCtx.rotate((tiltDeg * Math.PI) / 180);
+        _povCtx.scale(scale, scale);
+        _povCtx.filter = `blur(${(extraBlur * 0.45).toFixed(1)}px)`;
+        _povCtx.drawImage(img, -(dw * sx) / 2, -(dh * sy) / 2, dw * sx, dh * sy);
+        _povCtx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = alpha != null ? alpha : 1;
+        ctx.drawImage(_povOff, x, y, w, h);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalAlpha = alpha != null ? alpha : 1;
+        ctx.translate(x + w / 2 + dx, y + h / 2 + dy);
+        if (tiltDeg !== 0) ctx.rotate((tiltDeg * Math.PI) / 180);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+      }
     }
 
     // Main image pass

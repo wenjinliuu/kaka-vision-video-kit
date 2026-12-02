@@ -147,7 +147,7 @@ html, body {
 /* ==================== SLIM APPLE SPATIAL TOP PILL NAV ==================== */
 #v6-top-bar {
   position: absolute;
-  top: 146px;
+  top: 142px;
   left: 92px;
   right: 92px;
   z-index: 30;
@@ -228,27 +228,27 @@ html, body {
 /* ==================== MINIMAL EDITORIAL HEADER ==================== */
 #v6-header {
   position: absolute;
-  top: 222px;
+  top: 204px;
   left: 92px;
   right: 92px;
   z-index: 26;
   pointer-events: none;
 }
 #v6-eyebrow {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: 0.16em;
   color: var(--accent);
   text-transform: uppercase;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 #v6-eyebrow.warn { color: var(--warn); }
 #v6-eyebrow.ok { color: var(--ok); }
 
 #v6-title {
-  font-size: 54px;
+  font-size: 50px;
   font-weight: 900;
-  line-height: 1.18;
+  line-height: 1.16;
   letter-spacing: -0.025em;
   color: var(--ink);
   text-shadow: 0 1px 18px rgba(255, 255, 255, 0.85);
@@ -260,10 +260,10 @@ html, body {
 #v6-title .hl-amber { color: var(--amber); }
 
 #v6-subhead {
-  margin-top: 10px;
-  font-size: 24px;
+  margin-top: 8px;
+  font-size: 23px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.38;
   color: var(--ink-2);
   text-shadow: 0 1px 12px rgba(255, 255, 255, 0.8);
 }
@@ -276,33 +276,60 @@ html, body {
   pointer-events: none;
 }
 
-/* ==================== FRAMELESS LUMINOUS SUBTITLE BAR ==================== */
+/* ==================== ALWAYS-ON EDITORIAL SUBTITLE BAR (v6.1) ==================== */
 #v6-sub-wrap {
   position: absolute;
   left: 92px;
-  right: 92px;
-  top: 1476px;
-  min-height: 132px;
+  right: 446px;
+  top: 1358px;
+  min-height: 226px;
   z-index: 38;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
-  text-align: center;
+  text-align: left;
+  padding: 6px 0 6px 22px;
+  border-left: 4px solid var(--accent);
   pointer-events: none;
 }
 
-#v6-sub-wrap.intro-shift {
+#v6-sub-wrap.tone-warn {
+  border-left-color: var(--warn);
+}
+#v6-sub-wrap.tone-ok {
+  border-left-color: var(--ok);
+}
+
+#v6-sub-wrap::before {
+  content: "卡卡老师 · 视光小课堂";
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.96);
+}
+
+#v6-sub-wrap.outro-sub {
   left: 92px;
-  right: 452px;
-  top: 1438px;
-  text-align: left;
-  justify-content: flex-start;
+  right: 92px;
+  top: 1528px;
+  min-height: 92px;
+  align-items: center;
+  text-align: center;
+  padding: 0;
+  border-left: none;
+}
+#v6-sub-wrap.outro-sub::before {
+  display: none;
 }
 
 #v6-sub-text {
-  font-size: 36px;
+  font-size: 30px;
   font-weight: 800;
-  line-height: 1.40;
+  line-height: 1.42;
   letter-spacing: 0.01em;
   color: #0F172A;
   text-shadow:
@@ -312,9 +339,9 @@ html, body {
     0 2px 4px rgba(255, 255, 255, 0.92);
 }
 
-#v6-sub-wrap.intro-shift #v6-sub-text {
-  font-size: 31px;
-  line-height: 1.42;
+#v6-sub-wrap.outro-sub #v6-sub-text {
+  font-size: 29px;
+  line-height: 1.36;
 }
 
 #v6-sub-text.dark-plate {
@@ -343,14 +370,14 @@ html, body {
   color: #FDA4AF;
 }
 
-/* ==================== TEACHER KAKA MODE B (INTRO + OUTRO ONLY) ==================== */
-/* Opening Half-Body Host (strictly shown ONLY during Intro beat) */
+/* ==================== ALWAYS-ON HALF-BODY TEACHER KAKA (v6.1) ==================== */
+/* Half-Body Host persistently visible across ALL Intro & Science scenes */
 #v6-kaka-intro {
   position: absolute;
-  right: 76px;
-  top: 1236px;
-  width: 374px;
-  height: 392px;
+  right: 72px;
+  top: 1272px;
+  width: 354px;
+  height: 350px;
   z-index: 36;
   overflow: hidden;
   opacity: 0;
@@ -366,7 +393,7 @@ html, body {
   filter: drop-shadow(0 16px 32px rgba(15, 23, 42, 0.14));
 }
 
-/* Grounded Full-Body Outro Stage (strictly shown ONLY during Outro beat) */
+/* Grounded Full-Body Outro Stage (shown during Outro beat, with subtitle cleanly below feet) */
 #v6-outro-stage {
   position: absolute;
   inset: 0;
@@ -391,7 +418,7 @@ html, body {
 }
 #v6-outro-lockup {
   position: absolute;
-  top: 224px;
+  top: 214px;
   left: 92px;
   right: 92px;
   text-align: center;
@@ -401,17 +428,17 @@ html, body {
   font-weight: 800;
   letter-spacing: 0.22em;
   color: var(--accent);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .outro-h1 {
-  font-size: 62px;
+  font-size: 60px;
   font-weight: 900;
   letter-spacing: -0.02em;
   color: #0F172A;
 }
 .outro-sub {
-  margin-top: 12px;
-  font-size: 27px;
+  margin-top: 10px;
+  font-size: 26px;
   font-weight: 600;
   color: #475569;
 }
@@ -420,8 +447,8 @@ html, body {
   position: absolute;
   left: 92px;
   right: 92px;
-  top: 454px;
-  padding: 26px 32px;
+  top: 438px;
+  padding: 24px 30px;
   border-radius: 26px;
   text-align: center;
   background: rgba(255, 255, 255, 0.84);
@@ -430,25 +457,25 @@ html, body {
   box-shadow: var(--shadow-float);
 }
 .outro-cta-title {
-  font-size: 30px;
+  font-size: 29px;
   font-weight: 900;
   color: #0F172A;
   line-height: 1.35;
 }
 .outro-cta-note {
   margin-top: 8px;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 600;
   color: var(--accent);
 }
 
-/* Physically Grounded Contact + Directional Sunlight Cast Shadow */
+/* Physically Grounded Contact + Directional Sunlight Cast Shadow (feet @ Y=1494) */
 #v6-outro-cast {
   position: absolute;
-  left: 444px;
-  top: 1554px;
-  width: 390px;
-  height: 36px;
+  left: 452px;
+  top: 1488px;
+  width: 364px;
+  height: 32px;
   border-radius: 50%;
   background: radial-gradient(ellipse at 30% 50%, rgba(92, 74, 52, 0.24) 0%, rgba(92, 74, 52, 0.10) 52%, rgba(92, 74, 52, 0) 80%);
   transform: skewX(-28deg);
@@ -457,9 +484,9 @@ html, body {
 #v6-outro-contact {
   position: absolute;
   left: 540px;
-  top: 1556px;
-  width: 244px;
-  height: 22px;
+  top: 1490px;
+  width: 228px;
+  height: 20px;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(64, 50, 36, 0.36) 0%, rgba(64, 50, 36, 0.15) 55%, rgba(64, 50, 36, 0) 80%);
@@ -468,8 +495,8 @@ html, body {
 #v6-outro-kaka-wrap {
   position: absolute;
   left: 50%;
-  top: 748px;
-  width: 556px;
+  top: 726px;
+  width: 512px;
   transform: translateX(-50%);
   transform-origin: 50% 98%;
 }
