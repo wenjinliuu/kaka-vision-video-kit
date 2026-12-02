@@ -1,0 +1,66 @@
+{
+  "prefix": "ep25",
+  "title": "什么是屈光参差？为什么最容易弱视？",
+  "episode_tag": "视光小课堂 · EP25",
+  "lead_in": 0.20,
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-XiaoyiNeural",
+    "rate": "+9%",
+    "pitch": "-4Hz"
+  },
+  "segments": [
+    {
+      "id": "e25_01_intro",
+      "scene": "S01_INTRO",
+      "beat": "define_100",
+      "text": "很多孩子一只眼视力好、一只眼差，这就是屈光参差！简单说，就是双眼度数差距大于等于一百度。",
+      "tts_text": "很多孩子一只眼视力好、一只眼差，这就是屈光参差！简单说，就是双眼度数差距大于等于一百度。",
+      "subtitle": "一只眼好、一只眼差？双眼度数差距 ≥ 100°，就是「屈光参差」！",
+      "highlights": ["≥ 100°", "屈光参差"],
+      "rate": "+9%",
+      "post_pause": 0.20,
+      "pose": "kaka_08",
+      "sfx": "focus_click"
+    },
+    {
+      "id": "e25_02_suppress",
+      "scene": "S02_NEURAL",
+      "beat": "brain_gate",
+      "text": "好眼正常视物，差眼长期闲置、被大脑主动抑制！",
+      "tts_text": "好眼正常视物，差眼长期闲置、被大脑主动抑制！",
+      "subtitle": "好眼正常干活，差眼长期闲置 → 被大脑中枢主动「断闸抑制」！",
+      "highlights": ["长期闲置", "断闸抑制"],
+      "rate": "+8%",
+      "post_pause": 0.20,
+      "pose": "kaka_03",
+      "sfx": "power_down"
+    },
+    {
+      "id": "e25_03_amblyopia",
+      "scene": "S03_AMBLYOPIA",
+      "beat": "irreversible",
+      "text": "时间久了，差眼视力持续退化，极易形成不可逆的单眼弱视，比普通近视更危险！",
+      "tts_text": "时间久了，差眼视力持续退化，极易形成不可逆的单眼弱视，比普通近视更危险！",
+      "subtitle": "差眼神经持续退化 → 极易形成不可逆单眼弱视，比普通近视更危险！",
+      "highlights": ["不可逆单眼弱视", "更危险"],
+      "rate": "+9%",
+      "post_pause": 0.22,
+      "pose": "kaka_09",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e25_04_outro",
+      "scene": "S04_OUTRO",
+      "beat": "outro_cta",
+      "text": "屈光参差无法自愈，必须精准配镜干预，平衡双眼视力，杜绝弱视发生！关注卡卡老师。",
+      "tts_text": "屈光参差无法自愈，必须精准配镜干预，平衡双眼视力，杜绝弱视发生！关注卡卡老师。",
+      "subtitle": "无法自愈！必须精准配镜平衡双眼视力，杜绝弱视发生！",
+      "highlights": ["无法自愈", "平衡双眼视力"],
+      "rate": "+8%",
+      "post_pause": 0.55,
+      "pose": "kaka_02",
+      "sfx": "power_up"
+    }
+  ]
+}

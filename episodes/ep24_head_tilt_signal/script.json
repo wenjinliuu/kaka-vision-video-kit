@@ -1,0 +1,79 @@
+{
+  "prefix": "ep24",
+  "title": "孩子经常歪头、斜眼看东西，只是习惯不好吗？",
+  "episode_tag": "视光小课堂 · EP24",
+  "lead_in": 0.22,
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-XiaoyiNeural",
+    "rate": "+8%",
+    "pitch": "-4Hz"
+  },
+  "segments": [
+    {
+      "id": "e24_01_intro",
+      "scene": "S01_INTRO",
+      "beat": "hook",
+      "text": "看到孩子歪着头、侧着眼睛看黑板，很多家长只当成坏习惯，反复骂孩子。先别着急批评！",
+      "tts_text": "看到孩子歪着头、侧着眼睛看黑板，很多家长只当成坏习惯，反复骂孩子。先别着急批评！",
+      "subtitle": "孩子经常歪头斜眼看黑板？先别着急骂他习惯不好！",
+      "highlights": ["歪头斜眼", "先别着急骂"],
+      "rate": "+8%",
+      "post_pause": 0.26,
+      "pose": "kaka_09",
+      "sfx": "focus_click"
+    },
+    {
+      "id": "e24_02_tilt_flip",
+      "scene": "S02_TILT_FLIP",
+      "beat": "pov_tilt_clear",
+      "text": "有可能不是故意的，而是眼睛发出的求救信号！孩子靠歪头调整光线，才能看得清楚一点。",
+      "tts_text": "有可能不是故意的，而是眼睛发出的求救信号！孩子靠歪头调整光线，才能看得清楚一点。",
+      "subtitle": "他不是故意的——而是眼睛在求救，歪头调整进光角度才能看清一点！",
+      "highlights": ["眼睛在求救", "歪头", "看清一点"],
+      "rate": "+7%",
+      "post_pause": 0.28,
+      "pose": "kaka_04",
+      "sfx": "snap_lock"
+    },
+    {
+      "id": "e24_03_causes",
+      "scene": "S03_CAUSES",
+      "beat": "four_causes",
+      "text": "散光、屈光参差、单眼视力差、双眼视功能异常，都会让孩子歪头代偿。",
+      "tts_text": "散光、屈光参差、单眼视力差、双眼视功能异常，都会让孩子歪头代偿。",
+      "subtitle": "四大医学根源：散光 / 屈光参差 / 单眼视力差 / 双眼视功能异常",
+      "highlights": ["散光", "屈光参差", "单眼视力差", "双眼视功能异常"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_03",
+      "sfx": "scan_sweep"
+    },
+    {
+      "id": "e24_04_risks",
+      "scene": "S04_RISKS",
+      "beat": "posture_strabismus",
+      "text": "长期不管，不仅体态变差，还会加重双眼不平衡，甚至诱发斜视！",
+      "tts_text": "长期不管，不仅体态变差，还会加重双眼不平衡，甚至诱发斜视！",
+      "subtitle": "长期放任 → 颈椎体态变差 + 加重双眼不平衡 + 甚至诱发斜视！",
+      "highlights": ["体态变差", "双眼不平衡", "诱发斜视"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_08",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e24_05_outro",
+      "scene": "S05_OUTRO",
+      "beat": "outro_cta",
+      "text": "发现孩子频繁歪头、眯眼、凑很近看，优先来做全套视光检查，先找到根源！关注卡卡老师，科学守护孩子视力。",
+      "tts_text": "发现孩子频繁歪头、眯眼、凑很近看，优先来做全套视光检查，先找到根源！关注卡卡老师，科学守护孩子视力。",
+      "subtitle": "频繁歪头、眯眼、凑近看 → 优先做全套视光检查找根源！",
+      "highlights": ["全套视光检查", "找到根源"],
+      "rate": "+7%",
+      "post_pause": 0.60,
+      "pose": "kaka_02",
+      "sfx": "glass_chime"
+    }
+  ]
+}

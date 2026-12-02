@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP22 · 眼轴越长，近视就一定越深吗？ (v6.0 生物测量仪纸面AR解码)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="clinical">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 报告单解码</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_gallery.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 专业报告单解读</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">定期复查 · 综合评估 · 远离数字焦虑</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">手里有生物测量仪报告单看不懂？</div>
+      <div class="outro-cta-note">欢迎直接带到店里，卡卡老师帮你免费专业解读</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const STEPS = ["报告单扫描", "三项联看", "曲率对冲", "盯紧增速"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- High-Craft Clinical Optical Biometry Paper Printout ---------- */
+function drawBiometrySheet(x, y, w, h, opts) {
+  const o = opts || {};
+  ctx.save();
+  // Realistic physical paper sheet shadow & subtle warm-white paper texture
+  ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+  ctx.shadowBlur = 42;
+  ctx.shadowOffsetY = 18;
+  ctx.fillStyle = "#FFFFFF";
+  V6.roundRectPath(ctx, x, y, w, h, 22);
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.08)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Printout Header Bar
+  ctx.fillStyle = "#F8FAFC";
+  V6.roundRectPath(ctx, x + 2, y + 2, w - 4, 92, 20);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.08)";
+  ctx.beginPath(); ctx.moveTo(x + 24, y + 94); ctx.lineTo(x + w - 24, y + 94); ctx.stroke();
+
+  ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("OPTICAL BIOMETRY · 眼生物测量报告单", x + 36, y + 48);
+  ctx.font = '600 18px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("IOL / AL-CR 精密光学生物测量", x + 36, y + 76);
+
+  // Column headers
+  const rowY0 = y + 136;
+  ctx.font = '800 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#94A3B8";
+  ctx.fillText("测量项目", x + 38, rowY0);
+  ctx.fillText("右眼 (OD)", x + w * 0.50, rowY0);
+  ctx.fillText("左眼 (OS)", x + w * 0.74, rowY0);
+
+  const rows = [
+    { key: "AGE", lbl: "年龄 Age", od: "9 岁", os: "9 岁", hl: o.hlAge },
+    { key: "AL",  lbl: "眼轴长度 AL", od: "24.68 mm", os: "24.55 mm", hl: o.hlAL, warn: o.warnAL },
+    { key: "K1",  lbl: "角膜曲率 K1", od: "40.25 D", os: "40.40 D", hl: o.hlK },
+    { key: "K2",  lbl: "角膜曲率 K2", od: "40.95 D", os: "41.10 D", hl: o.hlK },
+    { key: "ACD", lbl: "前房深度 ACD", od: "3.58 mm", os: "3.54 mm", hl: false }
+  ];
+
+  rows.forEach((r, i) => {
+    const ry = rowY0 + 36 + i * 82;
+    if (r.hl) {
+      ctx.fillStyle = r.warn ? "rgba(220, 38, 38, 0.09)" : "rgba(67, 56, 202, 0.09)";
+      V6.roundRectPath(ctx, x + 22, ry - 26, w - 44, 64, 14); ctx.fill();
+      ctx.strokeStyle = r.warn ? "rgba(220, 38, 38, 0.45)" : "rgba(67, 56, 202, 0.42)";
+      ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.06)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x + 32, ry + 34); ctx.lineTo(x + w - 32, ry + 34); ctx.stroke();
+    }
+    ctx.font = r.hl ? '900 24px "Noto Sans CJK SC", sans-serif' : '700 22px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = r.hl ? (r.warn ? "#DC2626" : "#4338CA") : "#334155";
+    ctx.fillText(r.lbl, x + 38, ry + 14);
+    ctx.font = r.hl ? '900 25px "Noto Sans CJK SC", sans-serif' : '700 22px "Noto Sans CJK SC", sans-serif';
+    ctx.fillText(r.od, x + w * 0.50, ry + 14);
+    ctx.fillText(r.os, x + w * 0.74, ry + 14);
+  });
+
+  // Animated Precision AR Laser Scanline across the report sheet!
+  if (o.scanProg != null) {
+    const sy = V6.lerp(y + 104, y + h - 24, o.scanProg);
+    const sg = ctx.createLinearGradient(0, sy - 26, 0, sy + 26);
+    sg.addColorStop(0, "rgba(67, 56, 202, 0)");
+    sg.addColorStop(0.5, "rgba(67, 56, 202, 0.28)");
+    sg.addColorStop(1, "rgba(67, 56, 202, 0)");
+    ctx.fillStyle = sg;
+    ctx.fillRect(x + 12, sy - 26, w - 24, 52);
+    ctx.strokeStyle = "#4338CA"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x + 16, sy); ctx.lineTo(x + w - 16, sy); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const scan = (Math.sin(t * 1.9) * 0.5 + 0.5);
+  drawBiometrySheet(112, 486, 856, 616, { hlAL: true, warnAL: p > 0.35, scanProg: scan });
+
+  // Floating Question Verdict Pill cleanly above intro Kaka
+  const qIn = V6.easeOutCubic((p - 0.48) / 0.25);
+  if (qIn > 0.01) {
+    V6.drawGlassCard(ctx, 112, 1138, 560, 108, 22, { alpha: qIn, accentTop: "#4338CA" });
+    ctx.save(); ctx.globalAlpha = qIn;
+    ctx.font = '900 30px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#4338CA";
+    ctx.fillText("眼轴 24.68 mm = 高度近视？", 148, 1188);
+    ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("答案：其实不一定！往下看关键指标 →", 148, 1226);
+    ctx.restore();
+  }
+}
+
+function drawTriad(state) {
+  const p = state.segProg;
+  drawBiometrySheet(112, 476, 856, 568, {
+    hlAge: p > 0.25,
+    hlAL: true,
+    hlK: p > 0.45
+  });
+
+  // 3 Interlocked AR Hologram Triad Chips below Report Sheet
+  const chips = [
+    { k: "01 眼轴长度 AL", v: "眼球前后尺寸", col: "#4338CA", at: 0.05 },
+    { k: "02 孩子年龄 Age", v: "生理发育参考线", col: "#0284C7", at: 0.26 },
+    { k: "03 角膜曲率 K", v: "角膜折光陡平度", col: "#0D9488", at: 0.46 }
+  ];
+  chips.forEach((c, i) => {
+    const en = V6.easeOutCubic((p - c.at) / 0.22);
+    const x = 92 + i * 304;
+    V6.drawGlassCard(ctx, x, 1094 + V6.lerp(22, 0, en), 288, 228, 24, { alpha: Math.max(0.2, en), accentTop: c.col });
+    ctx.save(); ctx.globalAlpha = Math.max(0.25, en);
+    const yy = 1094 + V6.lerp(22, 0, en);
+    V6.drawCheck(ctx, x + 144, yy + 56, 20, c.col);
+    ctx.textAlign = "center";
+    ctx.font = '900 25px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(c.k, x + 144, yy + 122);
+    ctx.font = '600 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText(c.v, x + 144, yy + 168);
+    ctx.restore();
+  });
+}
+
+/* ---------- S03 DUAL REAL-TIME OPTICS: Flat-K Long-AL vs Steep-K Short-AL ---------- */
+function drawDualOptics(state) {
+  const t = state.t, p = state.segProg;
+  const c1 = V6.easeOutCubic(p / 0.25);
+  const c2 = V6.easeOutCubic((p - 0.35) / 0.25);
+
+  // Upper AR Optical Chamber: Flat Cornea (40.2D) + Long Axial Length (24.8mm) -> Low Myopia!
+  V6.drawGlassCard(ctx, 92, 468, 896, 434, 28, { alpha: c1, accentTop: "#0D9488" });
+  ctx.save(); ctx.globalAlpha = c1;
+  ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("情况 A · 平角膜 + 长眼轴", 134, 524);
+  ctx.textAlign = "right"; ctx.fillStyle = "#0D9488"; ctx.font = '800 21px "Noto Sans CJK SC", sans-serif';
+  ctx.fillText("K=40.2D · AL=24.8mm → 度数并不高", 946, 524);
+  ctx.restore();
+
+  if (c1 > 0.05) {
+    ctx.save(); ctx.globalAlpha = c1;
+    const a1 = V6.drawParametricEye(ctx, {
+      cx: 536, cy: 716, radius: 136, t,
+      axialStretch: 0.22,
+      corneaSteep: -0.26,
+      overrideFocusX: 536 + 136 * 1.22 * 0.84 // Flat cornea pushes focus back onto long retina!
+    });
+    V6.drawSpatialCallout(ctx, a1.cornea[0], a1.cornea[1] - 48, 286, 594,
+      "角膜较平缓", "折光力偏弱", { color: "#0D9488", align: "right", arm: 14, titleSize: 21, subSize: 17 });
+    V6.drawSpatialCallout(ctx, a1.fovea[0], a1.fovea[1], 780, 624,
+      "刚好相互抵消", "焦点近视网膜", { color: "#059669", align: "left", arm: 14, titleSize: 21, subSize: 17 });
+    ctx.restore();
+  }
+
+  // Lower AR Optical Chamber: Steep Cornea (46.2D) + Short Axial Length (23.2mm) -> Fast Myopia!
+  V6.drawGlassCard(ctx, 92, 932, 896, 434, 28, { alpha: Math.max(0.18, c2), accentTop: "#DC2626" });
+  ctx.save(); ctx.globalAlpha = Math.max(0.22, c2);
+  ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("情况 B · 陡角膜 + 短眼轴", 134, 988);
+  ctx.textAlign = "right"; ctx.fillStyle = "#DC2626"; ctx.font = '800 21px "Noto Sans CJK SC", sans-serif';
+  ctx.fillText("K=46.2D · AL=23.2mm → 度数涨得快！", 946, 988);
+  ctx.restore();
+
+  if (c2 > 0.05) {
+    ctx.save(); ctx.globalAlpha = c2;
+    const a2 = V6.drawParametricEye(ctx, {
+      cx: 536, cy: 1180, radius: 136, t,
+      axialStretch: 0.0,
+      corneaSteep: 0.30
+    });
+    V6.drawSpatialCallout(ctx, a2.cornea[0], a2.cornea[1] - 48, 286, 1064,
+      "角膜非常陡", "折光力极强", { color: "#DC2626", align: "right", arm: 14, titleSize: 21, subSize: 17 });
+    V6.drawSpatialCallout(ctx, a2.focus[0], a2.focus[1], 770, 1086,
+      "焦点严重提前", "眼轴短照样近视", { color: "#DC2626", align: "left", arm: 14, titleSize: 21, subSize: 17 });
+    ctx.restore();
+  }
+}
+
+/* ---------- S04 VELOCITY ALERT: > 0.20 mm/year Redline ---------- */
+function drawVelocity(state) {
+  const p = state.segProg;
+  const drawP = V6.easeOutCubic(p / 0.65);
+
+  V6.drawGlassCard(ctx, 92, 480, 896, 878, 28, { accentTop: "#DC2626" });
+  ctx.save();
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("BIOMETRY LONGITUDINAL TREND · 眼轴年度增速监测", 138, 536);
+
+  // Giant Redline Headline Badge
+  V6.drawGlassCard(ctx, 138, 574, 804, 134, 22, {
+    fill: "rgba(255, 241, 242, 0.94)", border: "rgba(220, 38, 38, 0.38)"
+  });
+  ctx.textAlign = "center";
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#B91C1C";
+  ctx.fillText("真正必须紧盯的警戒红线", 540, 622);
+  ctx.font = '900 44px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#DC2626";
+  ctx.fillText("眼轴年增长 ＞ 0.20 mm / 年", 540, 682);
+  ctx.textAlign = "left";
+
+  // Longitudinal Speed Chart
+  const gx0 = 162, gx1 = 924, gy0 = 1236, gy1 = 774;
+  const redY = V6.lerp(gy0, gy1, 0.48);
+
+  // Danger shaded zone above 0.20mm/yr
+  ctx.fillStyle = "rgba(220, 38, 38, 0.07)";
+  ctx.fillRect(gx0, gy1, gx1 - gx0, redY - gy1);
+
+  // Safe shaded zone below 0.20mm/yr
+  ctx.fillStyle = "rgba(5, 150, 105, 0.06)";
+  ctx.fillRect(gx0, redY, gx1 - gx0, gy0 - redY);
+
+  // 0.20mm/yr dashed threshold redline
+  ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 3; ctx.setLineDash([10, 7]);
+  ctx.beginPath(); ctx.moveTo(gx0, redY); ctx.lineTo(gx1, redY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = '900 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#DC2626";
+  ctx.fillText("0.20 mm / 年 警戒线", gx0 + 16, redY - 14);
+
+  // Curve 1: Fast Dangerous Velocity (+0.36 mm/yr)
+  ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(gx0, gy0 - 30);
+  ctx.lineTo(V6.lerp(gx0, gx1, drawP), V6.lerp(gy0 - 30, gy1 + 78, drawP));
+  ctx.stroke();
+  V6.drawGlowDot(ctx, V6.lerp(gx0, gx1, drawP), V6.lerp(gy0 - 30, gy1 + 78, drawP), 9, "rgba(220,38,38,1)", 26);
+
+  // Curve 2: Controlled Safe Velocity (+0.12 mm/yr)
+  ctx.strokeStyle = "#059669"; ctx.lineWidth = 6.5;
+  ctx.beginPath();
+  ctx.moveTo(gx0, gy0 - 30);
+  ctx.lineTo(V6.lerp(gx0, gx1, drawP), V6.lerp(gy0 - 30, redY + 66, drawP));
+  ctx.stroke();
+  V6.drawGlowDot(ctx, V6.lerp(gx0, gx1, drawP), V6.lerp(gy0 - 30, redY + 66, drawP), 8, "rgba(5,150,105,1)", 22);
+
+  ctx.textAlign = "right";
+  ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#DC2626";
+  ctx.fillText("+0.36 mm/年 · 高度警惕！", gx1 - 14, gy1 + 42);
+  ctx.fillStyle = "#059669";
+  ctx.fillText("+0.12 mm/年 · 稳控达标", gx1 - 14, redY + 154);
+
+  ctx.textAlign = "center";
+  ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+  ctx.fillText("别被单次静态数字吓焦虑 · 定期复查盯紧增速才是真科学", 540, 1312);
+  ctx.restore();
+}
+
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+  const sMap = { S01_INTRO: -1, S02_TRIAD: 1, S03_DUAL_OPTICS: 2, S04_VELOCITY: 3, S05_OUTRO: 4 };
+  const idx = sMap[sc] != null ? sMap[sc] : 0;
+  V6.setPillNav(STEPS, idx, { warnIndex: (sc === "S04_VELOCITY" ? 3 : -1), doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("报告单解码 · 破除焦虑",
+      '眼轴越长，近视就<br>一定<span class="hl">越深</span>吗？',
+      "拿到生物测量仪报告单，千万别只盯一个数字");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw" });
+  } else if (sc === "S02_TRIAD") {
+    V6.setHeader("01 · 绝不孤立看单一数值",
+      '看眼轴必须结合<br><span class="hl">年龄 + 角膜曲率</span>',
+      "三项数据联动评估，才能还原真实屈光状态");
+    drawTriad(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw" });
+  } else if (sc === "S03_DUAL_OPTICS") {
+    V6.setHeader("02 · 曲率对冲的真相",
+      '平角膜<span class="hl-ok">抵消长眼轴</span><br>陡角膜<span class="hl-warn">眼轴短也近视</span>',
+      "两组真实光路对比，一眼看懂为何会误判");
+    drawDualOptics(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw" });
+  } else if (sc === "S04_VELOCITY") {
+    V6.setHeader("03 · 真正该盯的指标",
+      '重点看<span class="hl-warn">眼轴增长速度</span><br>＞0.2mm/年 高度警惕！',
+      "别被单次静态数值吓到，动态增速才最关键", "warn");
+    drawVelocity(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S05_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

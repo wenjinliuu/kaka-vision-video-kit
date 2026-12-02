@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP18 · 近视的人一直不戴眼镜，最后会怎么样？ (v6.0 极简光学实验室)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="optics">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 原理深潜</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_warm.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 科学护眼</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">眼镜是精准对焦工具 · 不是洪水猛兽</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">你是「全天佩戴派」还是「间歇摘镜派」？</div>
+      <div class="outro-cta-note">评论区留下你的度数与年龄，卡卡老师帮你把关</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const STEPS = ["原理", "恶性循环", "隐蔽风险", "佩戴准则"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- S01 INTRO: Sharp->Blur E Chart + Stark Verdict (Fast Offscreen Blur) ---------- */
+const _eChartOff = document.createElement("canvas");
+_eChartOff.width = 408; _eChartOff.height = 235;
+const _eChartBlur = document.createElement("canvas");
+_eChartBlur.width = 408; _eChartBlur.height = 235;
+const _eBlurCtx = _eChartBlur.getContext("2d");
+(function initEChart() {
+  const oc = _eChartOff.getContext("2d");
+  oc.scale(0.5, 0.5);
+  V6.drawOptotypeE(oc, 408, 110, 126, 0, "#0F172A");
+  V6.drawOptotypeE(oc, 258, 264, 78, 2, "#0F172A");
+  V6.drawOptotypeE(oc, 408, 264, 78, 1, "#0F172A");
+  V6.drawOptotypeE(oc, 558, 264, 78, 3, "#0F172A");
+  for (let i = 0; i < 5; i++) {
+    V6.drawOptotypeE(oc, 188 + i * 110, 382, 46, (i * 3) % 4, "#334155");
+  }
+})();
+
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const blurAmt = V6.smoothstep(0.10, 0.55, p) * 5.5;
+  const cx = 540;
+
+  V6.drawGlassCard(ctx, 132, 500, 816, 470, 32, { fill: "rgba(255,255,255,0.92)" });
+  _eBlurCtx.clearRect(0, 0, 408, 235);
+  _eBlurCtx.save();
+  if (blurAmt > 0.2) _eBlurCtx.filter = `blur(${blurAmt.toFixed(1)}px)`;
+  _eBlurCtx.drawImage(_eChartOff, 0, 0);
+  _eBlurCtx.restore();
+  ctx.drawImage(_eChartBlur, 132, 500, 816, 470);
+
+  // Stark Verdict Strip emerging cleanly at bottom of chart (well clear of intro Kaka!)
+  const vIn = V6.easeOutCubic((p - 0.54) / 0.22);
+  if (vIn > 0.01) {
+    V6.drawGlassCard(ctx, 132, 1020 + V6.lerp(24, 0, vIn), 816, 152, 24, {
+      alpha: vIn,
+      fill: "rgba(255, 241, 242, 0.94)",
+      border: "rgba(225, 29, 72, 0.32)",
+      accentTop: "#E11D48"
+    });
+    ctx.save();
+    ctx.globalAlpha = vIn;
+    ctx.textAlign = "center";
+    ctx.font = '900 38px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = "#BE123C";
+    ctx.fillText("结论：不会恢复 · 大概率越涨越深", cx, 1088 + V6.lerp(24, 0, vIn));
+    ctx.font = '700 22px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = "#475569";
+    ctx.fillText("接下来用精密光学剖面，彻底讲清背后的底层机制", cx, 1134 + V6.lerp(24, 0, vIn));
+    ctx.restore();
+  }
+}
+
+/* ---------- S02 CAMERA MORPH -> EYEBALL + CILIARY SPASM ---------- */
+function drawCameraLensCutaway(cx, cy, alpha, t, lblAlpha) {
+  if (alpha <= 0.01) return;
+  const la = lblAlpha != null ? lblAlpha : alpha;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Anodized silver cylindrical optical lens housing
+  const bW = 540, bH = 264;
+  const bg = ctx.createLinearGradient(0, cy - bH / 2, 0, cy + bH / 2);
+  bg.addColorStop(0, "#E2E8F0");
+  bg.addColorStop(0.22, "#F8FAFC");
+  bg.addColorStop(0.5, "#FFFFFF");
+  bg.addColorStop(0.78, "#E2E8F0");
+  bg.addColorStop(1, "#CBD5E1");
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = "#94A3B8";
+  ctx.lineWidth = 2.5;
+  V6.roundRectPath(ctx, cx - bW / 2, cy - bH / 2, bW, bH, 24);
+  ctx.fill();
+  ctx.stroke();
+
+  // Inner dark optical matte barrel chamber
+  ctx.fillStyle = "#F1F5F9";
+  V6.roundRectPath(ctx, cx - bW / 2 + 28, cy - bH / 2 + 24, bW - 56, bH - 48, 14);
+  ctx.fill();
+
+  // Front objective convex glass element (粗调)
+  const frontX = cx - 170;
+  ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+  ctx.strokeStyle = "#0284C7"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(frontX, cy, 24, 96, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // Floating internal focus element (精调 — subtly glides along optical track)
+  const midX = cx - 22 + Math.sin(t * 3.2) * 16;
+  ctx.fillStyle = "rgba(167, 243, 208, 0.72)";
+  ctx.strokeStyle = "#0D9488"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(midX, cy, 18, 74, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // Rear Silicon CMOS Sensor Plane
+  const sensX = cx + 206;
+  ctx.fillStyle = "#0F172A";
+  V6.roundRectPath(ctx, sensX, cy - 82, 16, 164, 5); ctx.fill();
+  ctx.strokeStyle = "#10B981"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(sensX - 2, cy - 72); ctx.lineTo(sensX - 2, cy + 72); ctx.stroke();
+
+  // Converging crisp cyan optical rays through mechanical lens elements onto CMOS
+  for (const dy of [-64, -32, 0, 32, 64]) {
+    V6.drawOpticalBeam(ctx, [
+      [cx - 380, cy + dy],
+      [frontX, cy + dy],
+      [midX, cy + dy * 0.68],
+      [sensX - 2, cy]
+    ], "2, 132, 199", 0.85, 3, false);
+  }
+  V6.drawGlowDot(ctx, sensX - 2, cy, 8, "rgba(16, 185, 129, 1)", 24);
+
+  if (la > 0.01) {
+    V6.drawSpatialCallout(ctx, frontX, cy - 96, frontX - 24, cy - 176,
+      "前组镜片 · 粗调", "≈ 眼睛角膜", { color: "#0284C7", align: "right", arm: 14, alpha: la, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, midX, cy + 74, midX + 20, cy + 178,
+      "对焦镜组 · 精调", "≈ 眼睛晶状体", { color: "#0D9488", align: "left", arm: 14, alpha: la, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, sensX, cy - 66, sensX + 18, cy - 170,
+      "CMOS 感光面", "≈ 视网膜", { color: "#059669", align: "left", arm: 14, alpha: la, titleSize: 22, subSize: 18 });
+  }
+  ctx.restore();
+}
+
+function drawCameraMorph(state) {
+  const t = state.t, p = state.segProg;
+  const cy = 890;
+
+  if (state.beat === "camera_to_eye") {
+    const morph = V6.smoothstep(0.36, 0.62, p);
+    const camLblA = 1 - V6.smoothstep(0.24, 0.38, p);
+    const eyeLblA = V6.smoothstep(0.60, 0.74, p);
+    drawCameraLensCutaway(540, cy, 1 - morph, t, camLblA);
+    if (morph > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = morph;
+      const a = V6.drawParametricEye(ctx, {
+        cx: 560, cy, radius: 188, t,
+        axialStretch: 0, ciliaryStrain: 0, lensAccom: 0.1
+      });
+      if (eyeLblA > 0.01) {
+        V6.drawSpatialCallout(ctx, a.cornea[0], a.cornea[1] - 58, 290, cy - 230,
+          "角膜 · 先粗调", "折射70%入眼光", { color: "#0284C7", align: "right", arm: 14, alpha: eyeLblA, titleSize: 22, subSize: 18 });
+        V6.drawSpatialCallout(ctx, a.lens[0], a.lens[1] + 68, 384, cy + 242,
+          "晶状体 · 再精调", "弹性变焦锁清晰", { color: "#0D9488", align: "right", arm: 14, alpha: eyeLblA, titleSize: 22, subSize: 18 });
+        V6.drawSpatialCallout(ctx, a.fovea[0], a.fovea[1], 784, cy - 210,
+          "视网膜成像", "清晰 1.0 视界", { color: "#059669", align: "left", arm: 14, alpha: eyeLblA, titleSize: 22, subSize: 18 });
+      }
+      ctx.restore();
+    }
+  } else {
+    // Beat 2: Ciliary Spasm (Near-screen overuse -> muscle cramps red -> thick lens -> early focus!)
+    const spasm = V6.smoothstep(0.08, 0.65, p);
+
+    // Subtle phone near-work indicator icon on top-left
+    V6.drawGlassCard(ctx, 92, 476, 360, 118, 22, { accentTop: "#E11D48" });
+    ctx.save();
+    ctx.fillStyle = "rgba(225, 29, 72, 0.12)";
+    V6.roundRectPath(ctx, 118, 504, 44, 68, 9); ctx.fill();
+    ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 2.5;
+    V6.roundRectPath(ctx, 118, 504, 44, 68, 9); ctx.stroke();
+    ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("长期熬夜近距用眼", 180, 530);
+    ctx.font = '700 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#E11D48";
+    ctx.fillText("睫状肌负荷 98% · 抽筋中", 180, 566);
+    ctx.restore();
+
+    const a = V6.drawParametricEye(ctx, {
+      cx: 565, cy: 930, radius: 196, t,
+      axialStretch: 0.02,
+      ciliaryStrain: 0.15 + spasm * 0.85,
+      lensAccom: 0.12 + spasm * 0.88
+    });
+
+    V6.drawSpatialCallout(ctx, a.ciliaryTop[0], a.ciliaryTop[1], 290, 682,
+      "睫状肌累到抽筋", "死死收缩不肯松开", { color: "#E11D48", align: "right", alpha: spasm, titleSize: 23, subSize: 18 });
+    V6.drawSpatialCallout(ctx, a.lens[0], a.lens[1] + 74, 340, 1218,
+      "晶状体被迫变厚", "折光力过强", { color: "#D97706", align: "right", alpha: spasm, titleSize: 23, subSize: 18 });
+    V6.drawSpatialCallout(ctx, a.focus[0], a.focus[1], 776, 682,
+      "焦点落在视网膜前", "看远处糊成一片", { color: "#E11D48", align: "left", alpha: spasm, titleSize: 23, subSize: 18 });
+  }
+}
+
+/* ---------- S03 ELONGATION: Sphere->Rugby + Pseudo vs True Comparison ---------- */
+function drawElongation(state) {
+  const t = state.t, p = state.segProg;
+  const isCompare = state.beat === "pseudo_vs_true";
+  const stretch = isCompare ? 0.27 : V6.easeInOutCubic(V6.smoothstep(0.08, 0.72, p)) * 0.27;
+  const alMm = V6.lerp(23.5, 25.8, stretch / 0.27);
+  const eyeCY = isCompare ? 726 : 864;
+  const eyeR = isCompare ? 156 : 186;
+
+  // Ghost dotted reference circle showing original spherical eyeball!
+  ctx.save();
+  ctx.strokeStyle = "rgba(100, 116, 139, 0.28)";
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([8, 7]);
+  ctx.beginPath();
+  ctx.arc(520, eyeCY, eyeR, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const a = V6.drawParametricEye(ctx, {
+    cx: 520, cy: eyeCY, radius: eyeR, t,
+    axialStretch: stretch,
+    ciliaryStrain: 0.25,
+    lensAccom: 0.22,
+    scleralThin: stretch > 0.14 ? 0.65 : 0
+  });
+
+  // Live Axial Length Millimeter Caliper beneath eyeball
+  const calY = eyeCY + eyeR + 46;
+  const x0 = a.cornea[0], x1 = a.backEdge[0];
+  ctx.save();
+  ctx.strokeStyle = stretch > 0.12 ? "#E11D48" : "#0071E3";
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(x0, calY); ctx.lineTo(x1, calY);
+  ctx.moveTo(x0, calY - 14); ctx.lineTo(x0, calY + 14);
+  ctx.moveTo(x1, calY - 14); ctx.lineTo(x1, calY + 14);
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.font = '900 32px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = stretch > 0.12 ? "#E11D48" : "#0F172A";
+  ctx.fillText(`眼轴长度 ${alMm.toFixed(1)} mm`, (x0 + x1) / 2, calY + 46);
+  ctx.restore();
+
+  if (!isCompare) {
+    V6.drawSpatialCallout(ctx, a.focus[0], a.focus[1], 770, 566,
+      "焦点原地不动", "无法到达后移的视网膜", { color: "#0071E3", align: "left", titleSize: 23, subSize: 18 });
+    V6.drawSpatialCallout(ctx, a.backEdge[0], a.backEdge[1], 808, 1138,
+      "圆形 → 橄榄球", "不可逆的真性近视", { color: "#E11D48", align: "left", alpha: V6.clamp01(stretch / 0.18), titleSize: 23, subSize: 18 });
+  } else {
+    // Dual Cards below: Pseudo-Myopia (Reversible) vs True Axial Myopia (Irreversible, massage useless!)
+    const c1 = V6.easeOutCubic(p / 0.25);
+    const c2 = V6.easeOutCubic((p - 0.20) / 0.25);
+
+    V6.drawGlassCard(ctx, 92, 1020, 434, 344, 24, { alpha: c1, accentTop: "#059669" });
+    ctx.save(); ctx.globalAlpha = c1;
+    V6.drawCheck(ctx, 134, 1072, 16, "#059669");
+    ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("假性近视 · 可逆", 164, 1082);
+    ctx.font = '700 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText("本质：睫状肌暂时疲劳抽筋", 122, 1142);
+    ctx.fillText("对策：多看远处 + 温热敷舒缓", 122, 1184);
+    ctx.fillStyle = "rgba(5, 150, 105, 0.12)";
+    V6.roundRectPath(ctx, 122, 1228, 374, 96, 16); ctx.fill();
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#065F46";
+    ctx.fillText("睫状肌松开后，视力有望恢复", 142, 1284);
+    ctx.restore();
+
+    V6.drawGlassCard(ctx, 554, 1020, 434, 344, 24, { alpha: c2, accentTop: "#E11D48" });
+    ctx.save(); ctx.globalAlpha = c2;
+    V6.drawCross(ctx, 596, 1072, 16, "#E11D48");
+    ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("真性近视 · 不可逆", 626, 1082);
+    ctx.font = '700 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText("本质：眼轴物理尺寸永久拉长", 584, 1142);
+    ctx.fillText("误区：按摩眼皮无法让眼轴缩回", 584, 1184);
+    ctx.fillStyle = "rgba(225, 29, 72, 0.10)";
+    V6.roundRectPath(ctx, 584, 1228, 374, 96, 16); ctx.fill();
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+    ctx.fillText("绝大多数人属此类，结构回不去", 602, 1284);
+    ctx.restore();
+  }
+}
+
+/* ---------- S04 VICIOUS CYCLE -> CONCAVE LENS SHATTERS LOOP ---------- */
+function drawCycle(state) {
+  const t = state.t, p = state.segProg;
+  const isBreak = state.beat === "lens_break";
+  const lensSlide = isBreak ? V6.clamp01(p / 0.35) : 0;
+
+  const a = V6.drawParametricEye(ctx, {
+    cx: 560, cy: 716, radius: 158, t,
+    axialStretch: 0.24,
+    scleralThin: isBreak ? Math.max(0, 1 - lensSlide * 1.4) : 0.92,
+    frontLens: isBreak ? "concave" : "none",
+    frontLensSlide: lensSlide,
+    correctionFactor: 1.0
+  });
+
+  if (!isBreak) {
+    V6.drawSpatialCallout(ctx, a.fovea[0], a.fovea[1], 772, 558,
+      "模糊离焦信号", "误判眼轴太短", { color: "#E11D48", align: "left", arm: 14, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, a.backEdge[0] + 18, a.backEdge[1] + 30, 772, 868,
+      "巩膜变薄延展", "硬拉长眼轴", { color: "#E11D48", align: "left", arm: 14, titleSize: 22, subSize: 18 });
+  } else {
+    V6.drawSpatialCallout(ctx, a.frontLens[0], a.frontLens[1] - 74, 286, 540,
+      "凹透镜滑入", "光线落回视网膜", { color: "#0071E3", align: "right", arm: 14, alpha: lensSlide, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, a.fovea[0], a.fovea[1], 772, 578,
+      "清晰锁焦", "斩断恶性循环", { color: "#059669", align: "left", arm: 14, alpha: lensSlide, titleSize: 22, subSize: 18 });
+  }
+
+  // Lower Rotating 4-Node Vicious Cycle Orbit (fades out cleanly when lens shatters loop!)
+  const ocx = 540, ocy = 1170, rx = 316, ry = 136;
+  const loopAlpha = isBreak ? Math.max(0, 1 - lensSlide * 1.45) : 1;
+  if (loopAlpha > 0.02) {
+    ctx.save();
+    ctx.globalAlpha = loopAlpha;
+    ctx.strokeStyle = "rgba(225, 29, 72, 0.45)";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([12, 9]);
+    ctx.lineDashOffset = -t * 48;
+    ctx.beginPath(); ctx.ellipse(ocx, ocy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const nodes = [
+      { x: ocx, y: ocy - ry, lbl: "长期看不清远处" },
+      { x: ocx + rx, y: ocy, lbl: "模糊离焦信号" },
+      { x: ocx, y: ocy + ry, lbl: "刺激巩膜延展" },
+      { x: ocx - rx, y: ocy, lbl: "眼轴越涨越长" }
+    ];
+    for (const nd of nodes) {
+      V6.drawGlassCard(ctx, nd.x - 116, nd.y - 34, 232, 68, 34, {
+        fill: "rgba(255, 255, 255, 0.94)",
+        border: "rgba(225, 29, 72, 0.36)"
+      });
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = '800 22px "Noto Sans CJK SC", sans-serif';
+      ctx.fillStyle = "#BE123C";
+      ctx.fillText(nd.lbl, nd.x, nd.y + 1);
+    }
+    ctx.restore();
+  }
+
+  if (isBreak && lensSlide > 0.45) {
+    const ba = V6.easeOutCubic((lensSlide - 0.45) / 0.45);
+    V6.drawGlassCard(ctx, 92, 1044 + V6.lerp(22, 0, ba), 896, 260, 28, {
+      alpha: ba, fill: "rgba(255, 255, 255, 0.94)", accentTop: "#059669"
+    });
+    ctx.save(); ctx.globalAlpha = ba;
+    const yy = 1044 + V6.lerp(22, 0, ba);
+    V6.drawCheck(ctx, 146, yy + 72, 20, "#059669");
+    ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#065F46";
+    ctx.fillText("戴镜不是助纣为虐，而是帮眼睛斩断循环！", 184, yy + 82);
+    ctx.font = '700 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#334155";
+    ctx.fillText("• 仅近视 ≤150° 且散光 ＜75° 的低度人群", 146, yy + 150);
+    ctx.fillText("• 平时看书看近为主时，才可适度间歇摘镜放松", 146, yy + 196);
+    ctx.restore();
+  }
+}
+
+/* ---------- S05 SQUINT EXPERIMENT: Corneal Wrinkle + Night Starburst POV ---------- */
+function drawSquintExperiment(state) {
+  const t = state.t, p = state.segProg;
+  const sq = V6.smoothstep(0.14, 0.72, p);
+
+  // Upper Chamber: Anterior Cornea Being Physically Squeezed by Eyelids!
+  V6.drawGlassCard(ctx, 92, 466, 896, 396, 26, { accentTop: "#E11D48" });
+  ctx.save();
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#E11D48";
+  ctx.fillText("角膜受力模拟 · 眯眼产生不均匀眼睑压力", 136, 514);
+
+  const cx = 540, cy = 674, r = 112;
+  // Smooth baseline circle
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.35)"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+
+  // Deformed wavy irregular astigmatic cornea contour!
+  ctx.fillStyle = "rgba(224, 242, 254, 0.72)";
+  ctx.strokeStyle = sq > 0.25 ? "#E11D48" : "#0284C7";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  for (let i = 0; i <= 96; i++) {
+    const ang = (i / 96) * Math.PI * 2;
+    const squeezeY = 1 - sq * 0.22;
+    const squeezeX = 1 + sq * 0.14;
+    const irregular = sq * Math.sin(ang * 5 + 0.6) * 8.5 + sq * Math.cos(ang * 3) * 6;
+    const px = cx + Math.cos(ang) * (r * squeezeX + irregular);
+    const py = cy + Math.sin(ang) * (r * squeezeY + irregular * 0.7);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Animated inward eyelid force arrows pressing top & bottom!
+  const arrowPush = sq * 26 + Math.sin(t * 7) * 4 * sq;
+  ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+  for (const dx of [-56, 0, 56]) {
+    // Top pressing down
+    const ty0 = 516 + arrowPush, ty1 = 552 + arrowPush;
+    ctx.beginPath(); ctx.moveTo(cx + dx, ty0); ctx.lineTo(cx + dx, ty1);
+    ctx.moveTo(cx + dx - 8, ty1 - 10); ctx.lineTo(cx + dx, ty1); ctx.lineTo(cx + dx + 8, ty1 - 10);
+    ctx.stroke();
+    // Bottom pressing up
+    const by0 = 832 - arrowPush, by1 = 796 - arrowPush;
+    ctx.beginPath(); ctx.moveTo(cx + dx, by0); ctx.lineTo(cx + dx, by1);
+    ctx.moveTo(cx + dx - 8, by1 + 10); ctx.lineTo(cx + dx, by1); ctx.lineTo(cx + dx + 8, by1 + 10);
+    ctx.stroke();
+  }
+  V6.drawSpatialCallout(ctx, cx + r, cy, 740, 648,
+    "不规则角膜变形", "硬生生挤出散光", { color: "#E11D48", align: "left", alpha: sq, titleSize: 22, subSize: 18 });
+  ctx.restore();
+
+  // Lower Chamber: Real-Time Night Streetlight POV with Eyelid Squeeze & Starburst Streaks!
+  const px = 92, py = 898, pw = 896, ph = 468;
+  ctx.save();
+  V6.roundRectPath(ctx, px, py, pw, ph, 28);
+  ctx.clip();
+
+  // Crisp twilight sky & minimalist architectural avenue
+  const sky = ctx.createLinearGradient(0, py, 0, py + ph);
+  sky.addColorStop(0, "#0F172A");
+  sky.addColorStop(0.58, "#1E293B");
+  sky.addColorStop(1, "#334155");
+  ctx.fillStyle = sky;
+  ctx.fillRect(px, py, pw, ph);
+
+  // Subtle road perspective lines
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.25)"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(px + pw * 0.44, py + ph * 0.56); ctx.lineTo(px + 60, py + ph);
+  ctx.moveTo(px + pw * 0.56, py + ph * 0.56); ctx.lineTo(px + pw - 60, py + ph);
+  ctx.stroke();
+
+  // 4 Streetlamps + 2 Car Headlights with real programmatic starburst streaking as sq rises!
+  const lights = [
+    { x: px + 210, y: py + 150, r: 11, col: "255, 236, 179" },
+    { x: px + 365, y: py + 195, r: 8, col: "255, 236, 179" },
+    { x: px + 715, y: py + 195, r: 8, col: "255, 236, 179" },
+    { x: px + 840, y: py + 150, r: 11, col: "255, 236, 179" },
+    { x: px + 448, y: py + 312, r: 13, col: "255, 255, 255" },
+    { x: px + 632, y: py + 312, r: 13, col: "255, 255, 255" }
+  ];
+  for (const lt of lights) {
+    // Soft glow orb
+    const g = ctx.createRadialGradient(lt.x, lt.y, 1, lt.x, lt.y, lt.r * (3.2 + sq * 2.5));
+    g.addColorStop(0, `rgba(${lt.col}, 1)`);
+    g.addColorStop(0.35, `rgba(${lt.col}, 0.45)`);
+    g.addColorStop(1, `rgba(${lt.col}, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(lt.x, lt.y, lt.r * (3.2 + sq * 2.5), 0, Math.PI * 2); ctx.fill();
+
+    // Irregular starburst streaks triggered by squinting!
+    if (sq > 0.05) {
+      const len = (95 + lt.r * 6) * sq;
+      for (const ang of [Math.PI / 2, 0.28, -0.32, Math.PI / 2 + 0.14]) {
+        const sg = ctx.createLinearGradient(
+          lt.x - Math.cos(ang) * len, lt.y - Math.sin(ang) * len,
+          lt.x + Math.cos(ang) * len, lt.y + Math.sin(ang) * len
+        );
+        sg.addColorStop(0, `rgba(${lt.col}, 0)`);
+        sg.addColorStop(0.5, `rgba(${lt.col}, ${(0.88 * sq).toFixed(2)})`);
+        sg.addColorStop(1, `rgba(${lt.col}, 0)`);
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = (ang === Math.PI / 2 ? 6.5 : 3.5) * sq;
+        ctx.beginPath();
+        ctx.moveTo(lt.x - Math.cos(ang) * len, lt.y - Math.sin(ang) * len);
+        ctx.lineTo(lt.x + Math.cos(ang) * len, lt.y + Math.sin(ang) * len);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Animated curved top & bottom eyelids squeezing the POV!
+  const lidH = ph * 0.30 * sq;
+  const tg = ctx.createLinearGradient(0, py, 0, py + lidH * 1.4);
+  tg.addColorStop(0, "rgba(6, 9, 16, 0.98)"); tg.addColorStop(0.7, "rgba(6, 9, 16, 0.85)"); tg.addColorStop(1, "rgba(6, 9, 16, 0)");
+  ctx.fillStyle = tg; ctx.fillRect(px, py, pw, lidH * 1.4);
+  const bg = ctx.createLinearGradient(0, py + ph, 0, py + ph - lidH * 1.4);
+  bg.addColorStop(0, "rgba(6, 9, 16, 0.98)"); bg.addColorStop(0.7, "rgba(6, 9, 16, 0.85)"); bg.addColorStop(1, "rgba(6, 9, 16, 0)");
+  ctx.fillStyle = bg; ctx.fillRect(px, py + ph - lidH * 1.4, pw, lidH * 1.4);
+
+  // Subtle badge inside POV
+  ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+  V6.roundRectPath(ctx, px + 24, py + 22, 344, 48, 24); ctx.fill();
+  ctx.font = '800 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#FDA4AF";
+  ctx.fillText(sq > 0.35 ? "眯眼后果 · 刺眼拉丝与重影散光" : "夜间视物对比 · 眯眼前", px + 44, py + 52);
+  ctx.restore();
+}
+
+/* ---------- S06 ANISOMETROPIA NEURAL SHUTDOWN (-200° vs -500°) ---------- */
+function drawAnisoShutdown(state) {
+  const t = state.t, p = state.segProg;
+  const shut = V6.smoothstep(0.24, 0.68, p);
+
+  // Dual Eyes Top
+  const lEye = [304, 628], rEye = [776, 628];
+  const brain = [540, 1086];
+
+  // Optic nerve pathways (Left bright active cyan, Right dimming crimson -> dead gray!)
+  ctx.save();
+  // Left active pathway
+  V6.drawOpticalBeam(ctx, [lEye, [340, 820], [454, 960], [472, 1060]], "2, 132, 199", 0.95, 7, false);
+  // Flowing cyan photons on left
+  for (let i = 0; i < 4; i++) {
+    const u = (t * 0.7 + i * 0.25) % 1;
+    const fx = V6.lerp(lEye[0], 468, u), fy = V6.lerp(lEye[1], 1040, u);
+    V6.drawGlowDot(ctx, fx, fy, 7, "rgba(14, 165, 233, 1)", 22);
+  }
+
+  // Right suppressed pathway
+  const rAlpha = V6.lerp(0.85, 0.20, shut);
+  V6.drawOpticalBeam(ctx, [rEye, [740, 820], [626, 960], [608, 1060]], shut > 0.4 ? "148, 163, 184" : "225, 29, 72", rAlpha, V6.lerp(6.5, 3, shut), shut > 0.4);
+
+  // Red Suppression Gate slashing across right optic pathway!
+  if (shut > 0.1) {
+    ctx.save();
+    ctx.globalAlpha = shut;
+    V6.drawGlassCard(ctx, 594, 796, 322, 82, 20, {
+      fill: "rgba(255, 241, 242, 0.96)", border: "rgba(225, 29, 72, 0.55)"
+    });
+    V6.drawCross(ctx, 634, 837, 16, "#E11D48");
+    ctx.font = '900 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+    ctx.fillText("大脑主动屏蔽信号", 664, 845);
+    ctx.restore();
+  }
+
+  // Left & Right Eye Cards
+  const eyes = [
+    { x: 112, title: "左眼 · -200°", sub: "画面相对清晰 · 大脑全盘依赖", col: "#0284C7", ok: true },
+    { x: 568, title: "右眼 · -500°", sub: shut > 0.4 ? "长期闲置 · 视觉神经退化" : "画面模糊 · 双眼竞争失败", col: "#E11D48", ok: false }
+  ];
+  eyes.forEach((e) => {
+    V6.drawGlassCard(ctx, e.x, 488, 400, 178, 24, { accentTop: e.col });
+    ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(e.title, e.x + 32, 548);
+    ctx.font = '700 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = e.col;
+    ctx.fillText(e.sub, e.x + 32, 592);
+    ctx.font = '800 18px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText(e.ok ? "通道带宽：ACTIVE 100%" : `通道带宽：${Math.round(V6.lerp(55, 0, shut))}% OFF`, e.x + 32, 634);
+  });
+
+  // Brain Visual Cortex Telemetry Console below
+  V6.drawGlassCard(ctx, 92, 1020, 896, 356, 28, { accentTop: "#0F172A" });
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("大脑视觉皮层 · 成年后视力上限监控", 136, 1072);
+
+  // Two clean horizontal acuity meters
+  const meters = [
+    { y: 1138, lbl: "左眼矫正视力", val: "1.0", frac: 1.0, col: "#059669" },
+    { y: 1246, lbl: "右眼弱视锁死上限", val: "0.5 MAX", frac: V6.lerp(0.85, 0.48, shut), col: "#E11D48" }
+  ];
+  meters.forEach((m) => {
+    ctx.font = '800 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(m.lbl, 136, m.y);
+    ctx.textAlign = "right"; ctx.fillStyle = m.col;
+    ctx.font = '900 30px "Noto Sans CJK SC", sans-serif';
+    ctx.fillText(m.val, 944, m.y);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(15, 23, 42, 0.08)";
+    V6.roundRectPath(ctx, 136, m.y + 18, 808, 24, 12); ctx.fill();
+    ctx.fillStyle = m.col;
+    V6.roundRectPath(ctx, 136, m.y + 18, 808 * m.frac, 24, 12); ctx.fill();
+  });
+  ctx.restore();
+}
+
+/* ---------- S07 PRACTICAL TWO-TRACK RULES ---------- */
+function drawRules(state) {
+  const p = state.segProg;
+  const isAdult = state.beat === "rules_adult";
+  const a1 = isAdult ? 0.55 : 1.0;
+  const a2 = isAdult ? 1.0 : V6.easeOutCubic((p - 0.55) / 0.25) * 0.45;
+
+  // Track 1: Full-Day Wear (Top Card)
+  V6.drawGlassCard(ctx, 92, 476, 896, 426, 28, {
+    alpha: Math.max(0.45, a1),
+    accentTop: "#0071E3",
+    border: !isAdult ? "rgba(0, 113, 227, 0.48)" : "rgba(255,255,255,0.9)"
+  });
+  ctx.save(); ctx.globalAlpha = Math.max(0.50, a1);
+  ctx.font = '900 34px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0071E3";
+  ctx.fillText("① 全天佩戴派 · 别偷懒", 136, 542);
+  const yItems = [
+    ["发育期青少年 · 中度近视以上", "不戴镜加剧视疲劳、眼轴加速拉长"],
+    ["双眼屈光参差 ＞ 100°", "防大脑抑制差眼诱发单眼弱视"],
+    ["单眼散光 ＞ 50°", "避免眯眼歪头、斜视风险成倍上升"]
+  ];
+  yItems.forEach(([k, v], idx) => {
+    const yy = 612 + idx * 92;
+    V6.drawCheck(ctx, 152, yy, 16, "#0071E3");
+    ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(k, 186, yy - 2);
+    ctx.font = '600 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText(v, 186, yy + 30);
+  });
+  ctx.restore();
+
+  // Track 2: Intermittent Wear (Bottom Card)
+  V6.drawGlassCard(ctx, 92, 944, 896, 426, 28, {
+    alpha: Math.max(0.45, a2),
+    accentTop: "#059669",
+    border: isAdult ? "rgba(5, 150, 105, 0.48)" : "rgba(255,255,255,0.9)"
+  });
+  ctx.save(); ctx.globalAlpha = Math.max(0.50, a2);
+  ctx.font = '900 34px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#059669";
+  ctx.fillText("② 间歇摘镜派 · 成年低度 ≤150°", 136, 1010);
+  const aItems = [
+    ["读写看近（裸眼清晰）", "可适时摘下让眼睛短暂放松"],
+    ["开车 · 看黑板 · 看电影", "涉及看远场景必须及时戴上"]
+  ];
+  aItems.forEach(([k, v], idx) => {
+    const yy = 1078 + idx * 88;
+    V6.drawCheck(ctx, 152, yy, 16, "#059669");
+    ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(k, 186, yy - 2);
+    ctx.font = '600 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText(v, 186, yy + 30);
+  });
+
+  // Strict Red Bottom Rule: Never Squint!
+  ctx.fillStyle = "rgba(255, 241, 242, 0.94)";
+  V6.roundRectPath(ctx, 136, 1252, 808, 84, 18); ctx.fill();
+  V6.drawCross(ctx, 178, 1294, 17, "#E11D48");
+  ctx.font = '900 25px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+  ctx.fillText("唯一铁律前提：绝对不要养成习惯性眯眼睛！", 214, 1303);
+  ctx.restore();
+}
+
+/* ==================== MAIN RENDER LOOP ==================== */
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+
+  const stepMap = {
+    S01_INTRO: -1,
+    S02_CAMERA_MORPH: 0,
+    S03_ELONGATION: 0,
+    S04_CYCLE: 1,
+    S05_SQUINT: 2,
+    S06_ANISO: 2,
+    S07_RULES: 3,
+    S08_OUTRO: 4
+  };
+  const activeStep = stepMap[sc] != null ? stepMap[sc] : -1;
+  const warnIdx = (sc === "S05_SQUINT" || sc === "S06_ANISO" || state.beat === "vicious_cycle" || state.beat === "ciliary_spasm") ? activeStep : -1;
+  V6.setPillNav(STEPS, activeStep, { warnIndex: warnIdx, doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("KAKA VISION LAB · 深度辟谣",
+      '近视一直不戴眼镜<br>最后会<span class="hl-warn">怎么样</span>？',
+      "度数会自动恢复，还是越拖涨得越快？");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw-warn" });
+
+  } else if (sc === "S02_CAMERA_MORPH") {
+    const isSpasm = state.beat === "ciliary_spasm";
+    V6.setHeader("01 · 光学成像原理",
+      isSpasm ? '睫状肌累到<span class="hl-warn">抽筋</span><br>光线提前聚焦在视网膜前'
+              : '眼睛 = 一台<span class="hl">自动调焦相机</span>',
+      isSpasm ? "长期熬夜刷屏 → 晶状体变厚 → 远处糊成一片"
+              : "角膜先粗调 · 晶状体再精调，让画面精准落于视网膜", isSpasm ? "warn" : "");
+    drawCameraMorph(state);
+    V6.updateChrome(state, { mode: "science", kwClass: isSpasm ? "kw-warn" : "kw" });
+
+  } else if (sc === "S03_ELONGATION") {
+    const isCmp = state.beat === "pseudo_vs_true";
+    V6.setHeader("01 · 假性 vs 真性",
+      isCmp ? '眼轴拉长了，能<span class="hl-warn">缩回去</span>吗？'
+            : '圆形变<span class="hl-warn">橄榄球</span><br>不可逆的真性近视',
+      isCmp ? "物理尺寸改变，眼皮按摩无济于事" : "眼球物理拉长，视网膜后移而焦点原地不动", "warn");
+    drawElongation(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+
+  } else if (sc === "S04_CYCLE") {
+    const isBrk = state.beat === "lens_break";
+    V6.setHeader("02 · 模糊离焦恶性循环",
+      isBrk ? '戴眼镜 = <span class="hl-ok">精准锁焦</span><br>帮眼球斩断恶性循环'
+            : '越看不清 → <span class="hl-warn">眼轴越涨越长</span>',
+      isBrk ? "仅 ≤150° 低度近视看近为主时，才可间歇摘镜放松"
+            : "视网膜接收模糊信号 → 误判眼轴太短 → 刺激巩膜延展", isBrk ? "ok" : "warn");
+    drawCycle(state);
+    V6.updateChrome(state, { mode: "science", kwClass: isBrk ? "kw-ok" : "kw-warn" });
+
+  } else if (sc === "S05_SQUINT") {
+    V6.setHeader("03 · 隐蔽风险 A",
+      '千万别<span class="hl-warn">眯眼睛</span>！<br>硬生生挤出不规则散光',
+      "眼睑对角膜施加不均匀压力，变形后比单纯近视更难矫", "warn");
+    drawSquintExperiment(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+
+  } else if (sc === "S06_ANISO") {
+    V6.setHeader("03 · 隐蔽风险 B",
+      '双眼度数差太多不戴镜<br>大脑会<span class="hl-warn">直接屏蔽差眼</span>！',
+      "视神经长期得不到清晰刺激，最终退化为不可逆弱视", "warn");
+    drawAnisoShutdown(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+
+  } else if (sc === "S07_RULES") {
+    V6.setHeader("04 · 粗暴实用佩戴准则",
+      '谁该<span class="hl">全天戴</span>？谁可<span class="hl-ok">偶尔摘</span>？',
+      "一图分清你属于哪一派，守住清晰不眯眼底线");
+    drawRules(state);
+    V6.updateChrome(state, { mode: "science", kwClass: state.beat === "rules_adult" ? "kw-ok" : "kw" });
+
+  } else if (sc === "S08_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP21 · 遗传近视的孩子，怎么控制不涨度数？ (v6.0 暖阳诗意生活版)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="warm">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <img id="plate-meadow" src="../../assets/v6_plates/v6_bg_sunlit_meadow.jpg" style="display:none;" alt="" />
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 精准护眼</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_warm.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 先天不足 后天可控</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">遗传只决定概率 · 科学防控稳住低度数</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">① 每日户外 2h · ② 严控近距屏幕 · ③ 每 3 月复查</div>
+      <div class="outro-cta-note">点个收藏，陪遗传背景孩子稳稳避开高度近视</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const meadowImg = document.getElementById("plate-meadow");
+const STEPS = ["破除宿命", "先天特点", "三件小事", "稳住度数"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- Translucent Frosted-Glass Rotating DNA Double Helix ---------- */
+function drawGlassDNA(cx, topY, height, t, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha != null ? alpha : 1;
+  const rungs = 16;
+  const amp = 112;
+
+  // Rungs first
+  for (let i = 0; i <= rungs; i++) {
+    const u = i / rungs;
+    const y = topY + u * height;
+    const phase = u * Math.PI * 2.6 + t * 1.6;
+    const x1 = cx + Math.sin(phase) * amp;
+    const x2 = cx - Math.sin(phase) * amp;
+    const depth = Math.cos(phase);
+    ctx.strokeStyle = `rgba(13, 148, 136, ${(0.22 + (depth * 0.5 + 0.5) * 0.28).toFixed(2)})`;
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+  }
+
+  // Two smooth luminous glass backbone strands
+  for (const s of [1, -1]) {
+    ctx.beginPath();
+    for (let k = 0; k <= 80; k++) {
+      const u = k / 80;
+      const y = topY + u * height;
+      const phase = u * Math.PI * 2.6 + t * 1.6;
+      const x = cx + s * Math.sin(phase) * amp;
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = s > 0 ? "rgba(13, 148, 136, 0.78)" : "rgba(217, 119, 6, 0.72)";
+    ctx.lineWidth = 10;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // Glowing glass bead nodes along strands
+  for (let i = 0; i <= rungs; i++) {
+    const u = i / rungs;
+    const y = topY + u * height;
+    const phase = u * Math.PI * 2.6 + t * 1.6;
+    const x1 = cx + Math.sin(phase) * amp;
+    const x2 = cx - Math.sin(phase) * amp;
+    V6.drawGlowDot(ctx, x1, y, 7, "rgba(13, 148, 136, 0.92)", 18);
+    V6.drawGlowDot(ctx, x2, y, 7, "rgba(217, 119, 6, 0.90)", 18);
+  }
+  ctx.restore();
+}
+
+function drawIntro(state) {
+  const t = state.t;
+  drawGlassDNA(540, 500, 620, t, 0.95);
+  V6.drawSpatialCallout(ctx, 430, 650, 290, 610,
+    "父母遗传背景", "先天易感概率偏高", { color: "#D97706", align: "right", arm: 14, titleSize: 22, subSize: 18 });
+  V6.drawSpatialCallout(ctx, 650, 880, 770, 840,
+    "后天环境干预", "决定最终度数走向", { color: "#0D9488", align: "left", arm: 14, titleSize: 22, subSize: 18 });
+}
+
+function drawProbability(state) {
+  const t = state.t, p = state.segProg;
+  const shift = V6.easeInOutCubic(V6.smoothstep(0.15, 0.72, p));
+
+  // Soft translucent DNA silhouette in background
+  drawGlassDNA(540, 490, 760, t, 0.16);
+
+  // Monumental Reassuring Statement Card
+  V6.drawGlassCard(ctx, 92, 520, 896, 408, 32, { accentTop: "#0D9488", fill: "rgba(255,255,255,0.92)" });
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0D9488";
+  ctx.fillText("给焦虑父母的一颗定心丸", 540, 594);
+  ctx.font = '900 64px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("遗传只决定概率", 540, 704);
+  ctx.fillStyle = "#0D9488";
+  ctx.fillText("绝不决定结局！", 540, 796);
+  ctx.font = '600 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("基因只是初始底牌，真正拉开差距的是后天科学防控", 540, 872);
+  ctx.restore();
+
+  // Interactive Probability Risk Slider gliding from Anxious Amber -> Calm Teal Safe Zone!
+  V6.drawGlassCard(ctx, 92, 982, 896, 266, 28, { fill: "rgba(255,255,255,0.92)" });
+  ctx.save();
+  ctx.font = '800 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#334155";
+  ctx.fillText("高度近视发生风险 · 干预前后变化", 136, 1044);
+
+  const bx = 136, by = 1110, bw = 808;
+  const trackG = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+  trackG.addColorStop(0, "#10B981"); trackG.addColorStop(0.5, "#FBBF24"); trackG.addColorStop(1, "#E11D48");
+  ctx.fillStyle = trackG;
+  V6.roundRectPath(ctx, bx, by, bw, 26, 13); ctx.fill();
+
+  // Animated needle pulling left into Emerald Safe Zone!
+  const nx = V6.lerp(bx + bw * 0.84, bx + bw * 0.22, shift);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.shadowColor = "rgba(15, 23, 42, 0.24)"; ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.arc(nx, by + 13, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = shift > 0.5 ? "#059669" : "#D97706"; ctx.lineWidth = 5;
+  ctx.stroke();
+
+  ctx.font = '800 21px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = "#059669"; ctx.fillText("可控低度安全区", bx, by + 76);
+  ctx.textAlign = "right"; ctx.fillStyle = "#E11D48";
+  ctx.fillText("放任不管 · 高度近视风险", bx + bw, by + 76);
+  ctx.restore();
+}
+
+function drawBaseline(state) {
+  const p = state.segProg;
+  const surge = V6.easeInOutCubic(V6.smoothstep(0.28, 0.78, p));
+
+  // Top Dual Innate Traits
+  const traits = [
+    { x: 92, k: "先天特征 01", title: "眼轴天生偏长", sub: "起跑线更接近近视阈值", col: "#D97706" },
+    { x: 554, k: "先天特征 02", title: "眼部调节偏弱", sub: "长时间近距更易疲劳失代偿", col: "#0D9488" }
+  ];
+  traits.forEach((tr) => {
+    V6.drawGlassCard(ctx, tr.x, 488, 434, 210, 24, { accentTop: tr.col });
+    ctx.save();
+    ctx.font = '800 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = tr.col;
+    ctx.fillText(tr.k, tr.x + 32, 540);
+    ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(tr.title, tr.x + 32, 594);
+    ctx.font = '600 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText(tr.sub, tr.x + 32, 646);
+    ctx.restore();
+  });
+
+  // Lower Surge Comparison Chart (Peer vs Genetic + Screen Overload)
+  V6.drawGlassCard(ctx, 92, 742, 896, 616, 28, { accentTop: "#E11D48" });
+  ctx.save();
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+  ctx.fillText("一旦近距离用眼超标 · 度数增长速度对比", 136, 798);
+
+  const gx0 = 152, gx1 = 924, gy0 = 1244, gy1 = 876;
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.08)"; ctx.lineWidth = 1.5;
+  for (let i = 0; i <= 3; i++) {
+    const yy = V6.lerp(gy0, gy1, i / 3);
+    ctx.beginPath(); ctx.moveTo(gx0, yy); ctx.lineTo(gx1, yy); ctx.stroke();
+  }
+
+  // Ordinary peer gentle slope
+  ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 4.5; ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(gx0, gy0 - 20);
+  ctx.lineTo(V6.lerp(gx0, gx1, Math.max(0.15, surge)), V6.lerp(gy0 - 20, gy0 - 150, Math.max(0.15, surge)));
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Genetic + Near-work steep surge curve
+  ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 7.5; ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const u = (i / 40) * Math.max(0.08, surge);
+    const x = V6.lerp(gx0, gx1, u);
+    const y = V6.lerp(gy0 - 65, gy1 + 18, Math.pow(u, 1.35));
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  const endX = V6.lerp(gx0, gx1, Math.max(0.08, surge));
+  const endY = V6.lerp(gy0 - 65, gy1 + 18, Math.pow(Math.max(0.08, surge), 1.35));
+  V6.drawGlowDot(ctx, endX, endY, 10, "rgba(225, 29, 72, 1)", 28);
+
+  ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+  ctx.fillText("遗传背景 + 近距超标 → 蹭蹭猛涨！", 480, 916);
+  ctx.font = '700 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("普通孩子基线", 760, 1140);
+  ctx.restore();
+}
+
+function drawThreeHabits(state) {
+  const t = state.t, p = state.segProg, beat = state.beat;
+
+  if (beat === "outdoor_2h") {
+    // Act 1: Poetic Full-Frame Sunlit Park Meadow + Glowing 2.0h Solar Ring!
+    const px = 92, py = 472, pw = 896, ph = 896;
+    ctx.save();
+    V6.roundRectPath(ctx, px, py, pw, ph, 32);
+    ctx.clip();
+    const sc = V6.lerp(1.02, 1.09, p);
+    ctx.translate(px + pw / 2, py + ph / 2);
+    ctx.scale(sc, sc);
+    if (meadowImg && meadowImg.complete) {
+      ctx.drawImage(meadowImg, -pw / 2, -ph * 0.72, pw, pw * (1920 / 1080));
+    }
+    ctx.restore();
+
+    // Soft bright sunbeam glaze at center for high-contrast solar ring
+    ctx.save();
+    V6.roundRectPath(ctx, px, py, pw, ph, 32);
+    ctx.clip();
+    const glaze = ctx.createRadialGradient(540, 880, 40, 540, 880, 320);
+    glaze.addColorStop(0, "rgba(255, 253, 245, 0.86)");
+    glaze.addColorStop(0.7, "rgba(255, 253, 245, 0.45)");
+    glaze.addColorStop(1, "rgba(255, 253, 245, 0)");
+    ctx.fillStyle = glaze;
+    ctx.fillRect(px, py, pw, ph);
+
+    // Floating warm dopamine sunlit bokeh motes gently drifting up
+    for (let i = 0; i < 16; i++) {
+      const mx = px + 80 + ((i * 197) % (pw - 160));
+      const my = py + ph - ((t * 48 + i * 73) % ph);
+      const mr = 5 + (i % 4) * 3;
+      ctx.fillStyle = "rgba(251, 191, 36, 0.48)";
+      ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Center Glowing 2.0h Solar Ring Timer
+    const rx = 540, ry = 882, rr = 166;
+    const sweep = V6.easeOutCubic(p / 0.72);
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.22)"; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#D97706"; ctx.lineWidth = 12; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(rx, ry, rr, -Math.PI / 2, -Math.PI / 2 + sweep * Math.PI * 2); ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#B45309";
+    ctx.fillText("第 1 件事 · 黄金多巴胺", rx, ry - 48);
+    ctx.font = '900 84px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("2.0 h", rx, ry + 30);
+    ctx.font = '800 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0D9488";
+    ctx.fillText("每天户外自然光照射", rx, ry + 80);
+    ctx.restore();
+
+    ctx.save();
+    V6.roundRectPath(ctx, px, py, pw, ph, 32);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.92)"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
+
+  } else if (beat === "screen_limit") {
+    // Act 2: Screen Dimming Away + Emerald 33cm Ergonomic Reading Distance Laser!
+    const pull = V6.easeOutCubic(p / 0.55);
+
+    // Top Card: Tablet dimming & sliding away
+    V6.drawGlassCard(ctx, 92, 488, 896, 392, 28, { accentTop: "#D97706" });
+    ctx.save();
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#D97706";
+    ctx.fillText("第 2 件事 · 杜绝长时间电子屏幕", 136, 542);
+
+    // Sleek minimal tablet icon dimming out on right + crisp principle text on left
+    ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("电子屏负荷 · 主动清零", 136, 668);
+    ctx.font = '600 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText("单次近距用眼不超过 20 分钟", 136, 718);
+    ctx.fillText("杜绝熬夜暗光刷手机 / 平板", 136, 756);
+
+    const tabX = 768 + V6.lerp(-20, 22, pull);
+    const tabY = 696;
+    ctx.globalAlpha = V6.lerp(1, 0.42, pull);
+    ctx.fillStyle = "#1E293B";
+    V6.roundRectPath(ctx, tabX - 116, tabY - 76, 232, 152, 18); ctx.fill();
+    ctx.fillStyle = pull > 0.4 ? "#334155" : "#38BDF8";
+    V6.roundRectPath(ctx, tabX - 102, tabY - 62, 204, 124, 10); ctx.fill();
+    ctx.globalAlpha = 1;
+    V6.drawCross(ctx, tabX, tabY, 30, "#E11D48");
+    ctx.restore();
+
+    // Bottom Card: 33cm Safe Distance Optical Laser Ruler
+    V6.drawGlassCard(ctx, 92, 922, 896, 434, 28, { accentTop: "#0D9488" });
+    ctx.save();
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0D9488";
+    ctx.fillText("严控近距离用眼 · 守住一尺安全视距", 136, 978);
+
+    // Eye icon on left -> book icon on right with laser beam distance bar!
+    const lx = 216, rx = 864, ly = 1144;
+    ctx.strokeStyle = "#0D9488"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(lx, ly, 40, 24, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#0D9488";
+    ctx.beginPath(); ctx.arc(lx, ly, 12, 0, Math.PI * 2); ctx.fill();
+
+    // Open book crisp geometric icon on right
+    ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(rx - 44, ly + 22); ctx.lineTo(rx - 44, ly - 24); ctx.quadraticCurveTo(rx - 20, ly - 32, rx, ly - 18);
+    ctx.quadraticCurveTo(rx + 20, ly - 32, rx + 44, ly - 24); ctx.lineTo(rx + 44, ly + 22);
+    ctx.closePath(); ctx.stroke();
+
+    // Animated green distance laser ruler
+    const laserEnd = V6.lerp(lx + 70, rx - 70, pull);
+    ctx.strokeStyle = "#059669"; ctx.lineWidth = 4; ctx.setLineDash([10, 7]);
+    ctx.beginPath(); ctx.moveTo(lx + 60, ly); ctx.lineTo(laserEnd, ly); ctx.stroke();
+    ctx.setLineDash([]);
+    V6.drawGlowDot(ctx, laserEnd, ly, 8, "rgba(5, 150, 105, 1)", 22);
+
+    ctx.textAlign = "center";
+    ctx.font = '900 50px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#059669";
+    ctx.fillText("≥ 33 cm · 一尺距离", 540, 1110);
+    ctx.font = '700 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText("读写遵循 20-20-20 法则，绝不趴桌熬夜刷屏", 540, 1272);
+    ctx.restore();
+
+  } else {
+    // Act 3: 3-Month Clinical Monitoring Dossier Cards (AL / Refraction / Binocular Vision)
+    V6.drawGlassCard(ctx, 92, 484, 896, 156, 26, { accentTop: "#0D9488" });
+    ctx.save();
+    ctx.font = '900 40px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0D9488";
+    ctx.fillText("每 3 个月 · 建档监测", 142, 578);
+    ctx.textAlign = "right";
+    ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText("Q1 · Q2 · Q3 · Q4 定期追踪", 940, 574);
+    ctx.restore();
+
+    const dossiers = [
+      { n: "01", k: "眼轴长度 AL", v: "比度数更早预警增长苗头，精准盯紧增速", col: "#0D9488", at: 0.08 },
+      { n: "02", k: "医学屈光度数", v: "动态追踪近视、远视储备与散光变化", col: "#0284C7", at: 0.28 },
+      { n: "03", k: "双眼视功能", v: "查调节力与融合储备，有异常第一时间干预", col: "#D97706", at: 0.48 }
+    ];
+    dossiers.forEach((d, i) => {
+      const en = V6.easeOutCubic((p - d.at) / 0.22);
+      const y = 684 + i * 224;
+      V6.drawGlassCard(ctx, 92, y + V6.lerp(24, 0, en), 896, 188, 26, { alpha: Math.max(0.2, en), accentTop: d.col });
+      ctx.save(); ctx.globalAlpha = Math.max(0.25, en);
+      const yy = y + V6.lerp(24, 0, en);
+      V6.drawCheck(ctx, 154, yy + 94, 22, d.col);
+      ctx.font = '900 34px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+      ctx.fillText(`${d.n} · ${d.k}`, 206, yy + 80);
+      ctx.font = '600 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+      ctx.fillText(d.v, 206, yy + 132);
+      ctx.restore();
+    });
+  }
+}
+
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+  const sMap = { S01_INTRO: -1, S02_PROBABILITY: 0, S03_BASELINE: 1, S04_HABITS: 2, S05_OUTRO: 3 };
+  const idx = sMap[sc] != null ? sMap[sc] : -1;
+  V6.setPillNav(STEPS, idx, { warnIndex: (sc === "S03_BASELINE" ? 1 : -1), doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("精准痛点 · 遗传近视",
+      '父母高度近视<br>孩子一定<span class="hl-warn">逃不掉</span>吗？',
+      "先天底牌不同，但命运并非注定");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw-warn" });
+  } else if (sc === "S02_PROBABILITY") {
+    V6.setHeader("01 · 打破宿命焦虑",
+      '遗传只决定<span class="hl-amber">概率</span><br>绝不决定<span class="hl">结局</span>！',
+      "后天科学干预完全可以把风险拉回安全区", "ok");
+    drawProbability(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-ok" });
+  } else if (sc === "S03_BASELINE") {
+    V6.setHeader("02 · 认清先天特点",
+      '眼轴偏长 + 调节偏弱<br>近距超标就<span class="hl-warn">蹭蹭涨</span>',
+      "遗传孩子经不起长时间电子屏透支", "warn");
+    drawBaseline(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S04_HABITS") {
+    const b = state.beat;
+    const hTitle = b === "outdoor_2h"
+      ? '做好三件事 · ① <span class="hl">户外 2 小时</span>'
+      : b === "screen_limit"
+      ? '做好三件事 · ② <span class="hl-amber">严控近距屏幕</span>'
+      : '做好三件事 · ③ <span class="hl">每 3 月复查</span>';
+    const hSub = b === "outdoor_2h"
+      ? "每天充足户外自然光，是最便宜有效的近视刹车"
+      : b === "screen_limit"
+      ? "杜绝长时间刷屏，守住一尺安全读写距离"
+      : "定期监测眼轴、屈光与视功能，苗头一现即干预";
+    V6.setHeader("03 · 避开高度近视三件事", hTitle, hSub, "ok");
+    drawThreeHabits(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-ok" });
+  } else if (sc === "S05_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

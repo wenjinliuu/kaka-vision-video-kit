@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP24 · 孩子经常歪头、斜眼看东西，只是习惯不好吗？ (v6.0 第一视角歪头清焦反转)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="warm">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <img id="plate-classroom" src="../../assets/v6_plates/v6_bg_classroom_chalkboard.jpg" style="display:none;" alt="" />
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 读懂信号</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_warm.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 先找根源 别急着骂</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">频繁歪头 · 眯眼 · 凑近看 = 视力求救信号</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">优先给孩子做一次全套医学视光检查</div>
+      <div class="outro-cta-note">找准散光、参差或视功能根源，比反复提醒管用百倍</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const classImg = document.getElementById("plate-classroom");
+const STEPS = ["视角共情", "医学根源", "连锁隐患", "科学排查"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- S01 INTRO: Gentle Empathy Pause + Tilted Horizon Preview ---------- */
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const cx = 540, cy = 790;
+
+  // Minimalist tilted child silhouette gently rocking 16 deg
+  const ang = Math.sin(t * 1.8) * 0.08 + 0.24;
+  ctx.save();
+  // Horizontal reference baseline
+  ctx.strokeStyle = "rgba(13, 148, 136, 0.28)"; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+  ctx.beginPath(); ctx.moveTo(180, cy); ctx.lineTo(900, cy); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.translate(cx, cy);
+  ctx.rotate(ang);
+  // Clean sculptural head outline
+  ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+  ctx.strokeStyle = "#D97706"; ctx.lineWidth = 3.5;
+  ctx.shadowColor = "rgba(15, 23, 42, 0.08)"; ctx.shadowBlur = 32; ctx.shadowOffsetY = 12;
+  ctx.beginPath(); ctx.ellipse(0, 0, 148, 178, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowColor = "transparent"; ctx.stroke();
+
+  // Tilted eye level bar
+  ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(-124, -18); ctx.lineTo(124, -18); ctx.stroke();
+  for (const sx of [-58, 58]) {
+    ctx.fillStyle = "#1E293B";
+    ctx.beginPath(); ctx.arc(sx, -18, 11, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Angle arc indicator
+  ctx.save();
+  ctx.strokeStyle = "#D97706"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx, cy, 224, 0, ang); ctx.stroke();
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#D97706";
+  ctx.fillText("偏斜 18°", cx + 236, cy + 44);
+  ctx.restore();
+
+  // Warm empathetic pause pill (above intro Kaka!)
+  V6.drawGlassCard(ctx, 132, 1086, 816, 118, 24, { accentTop: "#D97706" });
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#B45309";
+  ctx.fillText("别只当成坏习惯反复批评 · 先看看他的视角", 540, 1156);
+  ctx.restore();
+}
+
+/* ---------- S02 SIGNATURE VIRAL MOMENT: First-Person 20° Head Tilt Sharpening Flip! ---------- */
+function drawTiltFlip(state) {
+  const t = state.t, p = state.segProg;
+  // Smoothly rotates head from 0° (blurry double!) -> 19° (suddenly crisp clear!)
+  const tiltProg = V6.easeInOutCubic(V6.smoothstep(0.24, 0.72, p));
+  const tiltDeg = tiltProg * 19.0;
+  const blurPx = V6.lerp(5.8, 0.3, tiltProg);
+  const ghostAmt = V6.lerp(0.95, 0.05, tiltProg);
+  const cleared = tiltProg > 0.65;
+
+  // Full-width real classroom chalkboard POV viewport
+  const vx = 92, vy = 472, vw = 896, vh = 716;
+  V6.drawVisionPOV(ctx, classImg, vx, vy, vw, vh, {
+    radius: 30,
+    blurPx,
+    astigGhost: ghostAmt,
+    tiltDeg,
+    scale: 1.24,
+    border: cleared ? "rgba(13, 148, 136, 0.65)" : "rgba(217, 119, 6, 0.65)",
+    t
+  });
+
+  // Live Horizon Tilt Protractor HUD floating cleanly inside top of POV
+  V6.drawGlassCard(ctx, vx + 24, vy + 24, 466, 74, 20, {
+    fill: cleared ? "rgba(236, 253, 245, 0.94)" : "rgba(255, 251, 235, 0.94)",
+    border: cleared ? "rgba(13, 148, 136, 0.45)" : "rgba(217, 119, 6, 0.45)"
+  });
+  ctx.save();
+  if (cleared) V6.drawCheck(ctx, vx + 62, vy + 61, 16, "#0D9488");
+  else V6.drawGlowDot(ctx, vx + 62, vy + 61, 9, "rgba(217, 119, 6, 1)", 22);
+  ctx.font = '900 24px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = cleared ? "#065F46" : "#B45309";
+  ctx.fillText(cleared ? `歪头 ${tiltDeg.toFixed(0)}° 代偿 · 终于看清了一点` : "平视黑板 · 重影模糊看不清", vx + 94, vy + 70);
+
+  // Subtle Horizon Angle Gauge at bottom-right inside POV
+  V6.drawGlassCard(ctx, vx + vw - 208, vy + vh - 86, 184, 62, 18, { fill: "rgba(15, 23, 42, 0.72)", border: "rgba(255,255,255,0.2)" });
+  ctx.textAlign = "center";
+  ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#FFFFFF";
+  ctx.fillText(`倾角 ${tiltDeg.toFixed(1)}°`, vx + vw - 116, vy + vh - 46);
+  ctx.restore();
+
+  // Gentle Emotional Caption Strip below POV
+  V6.drawGlassCard(ctx, 92, 1228, 896, 144, 24, { accentTop: "#0D9488" });
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '900 29px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("他不是故意坐姿歪，而是靠歪头调整光线进角", 540, 1290);
+  ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0D9488";
+  ctx.fillText("这是孩子眼睛发出的「无声求救信号」", 540, 1338);
+  ctx.restore();
+}
+
+/* ---------- S03 FOUR MEDICAL CAUSES ---------- */
+function drawCauses(state) {
+  const p = state.segProg;
+  const causes = [
+    { n: "01", k: "散光未矫正", v: "角膜弧度不均，靠歪头对齐较清晰的轴位", col: "#7C3AED", at: 0.04 },
+    { n: "02", k: "屈光参差", v: "两眼度数差距大，侧头用好眼主导视物", col: "#0284C7", at: 0.24 },
+    { n: "03", k: "单眼视力差", v: "一只眼模糊，本能侧转避开差眼干扰", col: "#D97706", at: 0.44 },
+    { n: "04", k: "双眼视功能异常", v: "眼外肌或融合失衡，歪头消除重影复视", col: "#DC2626", at: 0.62 }
+  ];
+
+  causes.forEach((c, i) => {
+    const en = V6.easeOutCubic((p - c.at) / 0.20);
+    const y = 486 + i * 218;
+    V6.drawGlassCard(ctx, 92, y + V6.lerp(24, 0, en), 896, 184, 26, { alpha: Math.max(0.22, en), accentTop: c.col });
+    ctx.save(); ctx.globalAlpha = Math.max(0.28, en);
+    const yy = y + V6.lerp(24, 0, en);
+    ctx.font = '900 44px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = c.col;
+    ctx.fillText(c.n, 140, yy + 106);
+    ctx.font = '900 33px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(c.k, 226, yy + 78);
+    ctx.font = '600 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText(c.v, 226, yy + 128);
+    ctx.restore();
+  });
+}
+
+/* ---------- S04 DUAL CLINICAL RISKS: Posture Tilt + Binocular Misalignment / Strabismus ---------- */
+function drawRisks(state) {
+  const t = state.t, p = state.segProg;
+  const tilt = V6.smoothstep(0.10, 0.70, p);
+
+  // Left Card: Cervical Spine & Shoulder Tilt (Posture)
+  V6.drawGlassCard(ctx, 92, 488, 434, 654, 28, { accentTop: "#D97706" });
+  ctx.save();
+  const lcx = 309, lcy = 770;
+  // Vertical plumb reference line
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.14)"; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
+  ctx.beginPath(); ctx.moveTo(lcx, 560); ctx.lineTo(lcx, 960); ctx.stroke(); ctx.setLineDash([]);
+
+  // Tilting neck & shoulder line
+  ctx.translate(lcx, lcy + 80);
+  ctx.rotate(tilt * 0.28);
+  ctx.strokeStyle = "#D97706"; ctx.lineWidth = 9; ctx.lineCap = "round";
+  // Spine curve
+  ctx.beginPath(); ctx.moveTo(0, 70); ctx.quadraticCurveTo(18 * tilt, -30, 0, -130); ctx.stroke();
+  // Head circle
+  ctx.fillStyle = "rgba(254, 243, 199, 0.9)";
+  ctx.beginPath(); ctx.arc(0, -172, 46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Tilted shoulders bar
+  ctx.beginPath(); ctx.moveTo(-110, -40); ctx.lineTo(110, -40); ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '900 30px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("隐患 01 · 体态变差", 309, 1028);
+  ctx.font = '600 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#B45309";
+  ctx.fillText("长期代偿歪头", 309, 1072);
+  ctx.fillText("易致高低肩与脊柱侧弯", 309, 1106);
+  ctx.restore();
+
+  // Right Card: Binocular Imbalance -> Strabismus Drift!
+  V6.drawGlassCard(ctx, 554, 488, 434, 654, 28, { accentTop: "#DC2626" });
+  ctx.save();
+  const rcx = 771, rcy = 770;
+  // Horizontal optical axis reference
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.14)"; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
+  ctx.beginPath(); ctx.moveTo(610, rcy); ctx.lineTo(932, rcy); ctx.stroke(); ctx.setLineDash([]);
+
+  // Left eye straight, Right eye drifting outward (exotropia/imbalance visualization!)
+  for (const [ex, drift] of [[rcx - 84, 0], [rcx + 84, tilt * 24]]) {
+    ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = drift > 5 ? "#DC2626" : "#0D9488"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.ellipse(ex, rcy, 58, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = drift > 5 ? "#DC2626" : "#0F172A";
+    ctx.beginPath(); ctx.arc(ex + drift, rcy, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(ex + drift - 5, rcy - 5, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.textAlign = "center";
+  ctx.font = '900 30px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("隐患 02 · 诱发斜视", 771, 1028);
+  ctx.font = '600 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#DC2626";
+  ctx.fillText("加重双眼视力不平衡", 771, 1072);
+  ctx.fillText("眼位失控逐步发展为斜视", 771, 1106);
+  ctx.restore();
+
+  // Bottom Warm Action Banner
+  V6.drawGlassCard(ctx, 92, 1188, 896, 152, 24, { accentTop: "#0D9488" });
+  ctx.save();
+  V6.drawCheck(ctx, 152, 1264, 20, "#0D9488");
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("正确第一步：先做全套医学视光检查找根源", 192, 1256);
+  ctx.font = '600 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0D9488";
+  ctx.fillText("把视觉障碍解除了，孩子歪头习惯自然消失", 192, 1296);
+  ctx.restore();
+}
+
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+  const sMap = { S01_INTRO: -1, S02_TILT_FLIP: 0, S03_CAUSES: 1, S04_RISKS: 2, S05_OUTRO: 3 };
+  const idx = sMap[sc] != null ? sMap[sc] : -1;
+  V6.setPillNav(STEPS, idx, { warnIndex: (sc === "S04_RISKS" ? 2 : -1), doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("别急着骂孩子",
+      '经常歪头、斜眼看黑板<br>只是<span class="hl-amber">习惯不好</span>吗？',
+      "反复提醒却改不掉，背后往往藏着视觉原因");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw-warn" });
+  } else if (sc === "S02_TILT_FLIP") {
+    V6.setHeader("01 · 换位体验孩子视角",
+      '歪头不是故意的<br>是眼睛发出的<span class="hl">求救信号</span>',
+      "看看画面歪斜 19° 后的变化——这样才能看清一点", "ok");
+    drawTiltFlip(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-ok" });
+  } else if (sc === "S03_CAUSES") {
+    V6.setHeader("02 · 4 大常见视觉根源",
+      '这 4 种视光问题<br>都会让孩子<span class="hl">歪头代偿</span>',
+      "光靠口头纠正坐姿，根本解决不了光学模糊");
+    drawCauses(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw" });
+  } else if (sc === "S04_RISKS") {
+    V6.setHeader("03 · 长期放任的连锁后果",
+      '不止体态变差<br>更可能<span class="hl-warn">诱发斜视</span>！',
+      "早排查、早矫正，保住体态与双眼平衡", "warn");
+    drawRisks(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S05_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

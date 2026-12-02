@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP19 · 孩子散光要不要配镜？ (v6.0 极简光学实验室)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="clinical">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <img id="plate-classroom" src="../../assets/v6_plates/v6_bg_classroom_chalkboard.jpg" style="display:none;" alt="" />
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 家长必看</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_mint.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 散光早干预</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">近视可以观察 · 散光不建议硬拖</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">评论区发一下孩子的「散光度数 + 轴位」</div>
+      <div class="outro-cta-note">卡卡老师帮你判断是否需要精准配镜</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const classImg = document.getElementById("plate-classroom");
+const STEPS = ["直觉对比", "散光机制", "发育风险", "精准合焦"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- S01 INTRO: 50° / 75° Astigmatism Ghosting Preview ---------- */
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const ghost = V6.smoothstep(0.15, 0.55, p);
+
+  // Two crisp sleek diopter chips
+  V6.drawGlassCard(ctx, 132, 488, 386, 152, 24, { accentTop: "#6D28D9" });
+  V6.drawGlassCard(ctx, 562, 488, 386, 152, 24, { accentTop: "#DC2626" });
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '800 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("轻度散光常见数值", 325, 536);
+  ctx.font = '900 48px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#6D28D9";
+  ctx.fillText("50° ~ 75°", 325, 602);
+
+  ctx.font = '800 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("核心结论", 755, 536);
+  ctx.font = '900 34px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#DC2626";
+  ctx.fillText("散光不建议拖！", 755, 598);
+  ctx.restore();
+
+  // Live Ghosting Optotype Card in center (above intro Kaka!)
+  V6.drawGlassCard(ctx, 132, 684, 816, 486, 28, { fill: "rgba(255,255,255,0.92)" });
+  ctx.save();
+  ctx.font = '800 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#6D28D9";
+  ctx.fillText("散光眼看字真实模拟 · 上下重影拖尾", 174, 738);
+
+  const ex = 540, ey = 955;
+  if (ghost > 0.05) {
+    ctx.save();
+    ctx.globalAlpha = 0.34 * ghost;
+    V6.drawOptotypeE(ctx, ex + 8 * ghost, ey - 24 * ghost, 210, 0, "#7C3AED");
+    V6.drawOptotypeE(ctx, ex - 8 * ghost, ey + 24 * ghost, 210, 0, "#0284C7");
+    ctx.restore();
+  }
+  V6.drawOptotypeE(ctx, ex, ey, 210, 0, "#0F172A");
+  ctx.restore();
+}
+
+/* ---------- S02 SPLIT-SCREEN REAL CLASSROOM POV: Myopia Blur vs Astigmatism Ghosting ---------- */
+function drawSplitPOV(state) {
+  const t = state.t, p = state.segProg;
+  const x = 92, y = 472, w = 896, h = 684;
+  const splitX = x + w * V6.lerp(0.50, 0.48 + Math.sin(t * 1.4) * 0.05, V6.clamp01(p * 2));
+
+  // Left half: Myopia uniform soft blur
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, splitX - x, h); ctx.clip();
+  V6.drawVisionPOV(ctx, classImg, x, y, w, h, {
+    radius: 28, blurPx: 9.0, astigGhost: 0, scale: 1.08, t
+  });
+  ctx.restore();
+
+  // Right half: Astigmatism directional ghosting + smear
+  ctx.save();
+  ctx.beginPath(); ctx.rect(splitX, y, x + w - splitX, h); ctx.clip();
+  V6.drawVisionPOV(ctx, classImg, x, y, w, h, {
+    radius: 28, blurPx: 2.5, astigGhost: 0.95, scale: 1.08, t
+  });
+  ctx.restore();
+
+  // Crisp luminous optical divider blade
+  ctx.save();
+  ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 4;
+  ctx.shadowColor = "rgba(15, 23, 42, 0.35)"; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.moveTo(splitX, y); ctx.lineTo(splitX, y + h); ctx.stroke();
+  ctx.shadowColor = "transparent";
+
+  // Center circular handle on blade
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(splitX, y + h / 2, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#4338CA";
+  ctx.font = '900 18px "Noto Sans CJK SC", sans-serif';
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("VS", splitX, y + h / 2 + 1);
+
+  // Corner labels inside split viewport
+  V6.drawGlassCard(ctx, x + 22, y + 22, 260, 62, 16, { fill: "rgba(255,255,255,0.90)" });
+  ctx.textAlign = "left"; ctx.font = '900 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0284C7";
+  ctx.fillText("近视 · 均匀发虚", x + 46, y + 54);
+
+  V6.drawGlassCard(ctx, x + w - 310, y + 22, 288, 62, 16, { fill: "rgba(255,255,255,0.92)" });
+  ctx.font = '900 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#6D28D9";
+  ctx.fillText("散光 · 重影拖尾晃动", x + w - 286, y + 54);
+  ctx.restore();
+
+  // Bottom 2-Column Crisp Contrast Cards
+  V6.drawGlassCard(ctx, 92, 1196, 434, 178, 22, { accentTop: "#0284C7" });
+  V6.drawGlassCard(ctx, 554, 1196, 434, 178, 22, { accentTop: "#6D28D9" });
+  ctx.save();
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0284C7";
+  ctx.fillText("近视", 128, 1254);
+  ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#334155";
+  ctx.fillText("主要是看远模糊", 128, 1298);
+  ctx.fillText("轻度阶段可以科学观察", 128, 1336);
+
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#6D28D9";
+  ctx.fillText("散光", 590, 1254);
+  ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#334155";
+  ctx.fillText("远近都不聚焦 · 极易疲劳", 590, 1298);
+  ctx.fillStyle = "#DC2626";
+  ctx.fillText("容易眯眼、歪头、斜视！", 590, 1336);
+  ctx.restore();
+}
+
+/* ---------- S03 TORIC OPTICS: Rugby-Ball Cornea + Twin Orthogonal Focal Lines ---------- */
+function drawToricOptics(state) {
+  const t = state.t, p = state.segProg;
+  const toric = V6.smoothstep(0.05, 0.45, p);
+
+  const a = V6.drawParametricEye(ctx, {
+    cx: 548, cy: 760, radius: 186, t,
+    corneaToric: toric,
+    ciliaryStrain: 0.45 + Math.sin(t * 6) * 0.25,
+    lensAccom: 0.42 + Math.sin(t * 4.5) * 0.28 // Eye desperately hunting focus back and forth!
+  });
+
+  V6.drawSpatialCallout(ctx, a.cornea[0], a.cornea[1] - 58, 286, 526,
+    "橄榄球角膜", "横竖弧度不一致", { color: "#6D28D9", align: "right", arm: 16, alpha: toric, titleSize: 22, subSize: 18 });
+  if (a.focus && a.focus2) {
+    V6.drawSpatialCallout(ctx, a.focus[0], a.focus[1] - 28, 760, 548,
+      "前后两条焦线", "永远聚不成一个点", { color: "#DC2626", align: "left", arm: 16, alpha: toric, titleSize: 22, subSize: 18 });
+  }
+
+  // 4 Behavioral Signal Chips cleanly arranged below eyeball
+  const syms = [
+    { k: "习惯性眯眼", d: "想靠针孔压清画面" },
+    { k: "经常歪头看", d: "寻找清晰进光角度" },
+    { k: "频繁揉眼睛", d: "长期对焦极度疲劳" },
+    { k: "看东西重影", d: "字迹边缘拖尾发散" }
+  ];
+  syms.forEach((s, i) => {
+    const enter = V6.easeOutCubic((p - 0.18 - i * 0.12) / 0.20);
+    const x = 92 + (i % 2) * 458;
+    const y = 1068 + Math.floor(i / 2) * 150;
+    V6.drawGlassCard(ctx, x, y, 438, 128, 22, { alpha: Math.max(0.2, enter), accentTop: "#6D28D9" });
+    ctx.save(); ctx.globalAlpha = Math.max(0.25, enter);
+    V6.drawGlowDot(ctx, x + 36, y + 64, 8, "rgba(109, 40, 217, 1)", 22);
+    ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(s.k, x + 66, y + 54);
+    ctx.font = '600 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText(s.d, x + 66, y + 92);
+    ctx.restore();
+  });
+}
+
+/* ---------- S04 DEVELOPMENTAL RISKS ---------- */
+function drawRisks(state) {
+  const t = state.t, p = state.segProg;
+  const risks = [
+    { n: "01", title: "视疲劳持续加重", sub: "眼睛整天反复调节却永远对不准焦", col: "#D97706", at: 0.05 },
+    { n: "02", title: "近视度数涨得更快", sub: "模糊重影叠加疲劳，加速眼轴异常拉长", col: "#EA580C", at: 0.22 },
+    { n: "03", title: "诱发弱视与斜视", sub: "发育期视觉皮层长期缺少清晰刺激", col: "#DC2626", at: 0.40 }
+  ];
+
+  risks.forEach((r, i) => {
+    const en = V6.easeOutCubic((p - r.at) / 0.22);
+    const y = 492 + i * 212;
+    V6.drawGlassCard(ctx, 92, y + V6.lerp(24, 0, en), 896, 178, 26, { alpha: en, accentTop: r.col });
+    ctx.save(); ctx.globalAlpha = en;
+    const yy = y + V6.lerp(24, 0, en);
+    ctx.font = '900 44px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = r.col;
+    ctx.fillText(r.n, 138, yy + 102);
+    ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(r.title, 224, yy + 74);
+    ctx.font = '600 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText(r.sub, 224, yy + 122);
+    ctx.restore();
+  });
+
+  // Bottom Developmental Cornea Stability Warning Banner
+  const bIn = V6.easeOutCubic((p - 0.56) / 0.22);
+  V6.drawGlassCard(ctx, 92, 1146, 896, 206, 26, {
+    alpha: bIn, fill: "rgba(255, 241, 242, 0.94)", border: "rgba(220, 38, 38, 0.34)"
+  });
+  ctx.save(); ctx.globalAlpha = bIn;
+  ctx.font = '900 30px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#B91C1C";
+  ctx.fillText("特别提醒 · 儿童角膜仍在发育期", 140, 1218);
+  ctx.font = '700 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#334155";
+  ctx.fillText("散光非常容易波动不稳定，拖延只会错过最佳保护窗！", 140, 1272);
+  ctx.restore();
+}
+
+/* ---------- S05 PRECISION CYLINDER CORRECTION LOCK ---------- */
+function drawCorrection(state) {
+  const t = state.t, p = state.segProg;
+  const slide = V6.clamp01(p / 0.38);
+
+  const a = V6.drawParametricEye(ctx, {
+    cx: 560, cy: 736, radius: 178, t,
+    corneaToric: 0.9,
+    frontLens: "cylinder",
+    frontLensSlide: slide,
+    correctionFactor: 1.0
+  });
+
+  V6.drawSpatialCallout(ctx, a.frontLens[0], a.frontLens[1] - 72, 286, 514,
+    "精准散光柱镜", "定向补偿弧度差", { color: "#6D28D9", align: "right", arm: 16, alpha: slide, titleSize: 22, subSize: 18 });
+  V6.drawSpatialCallout(ctx, a.fovea[0], a.fovea[1], 790, 560,
+    "双焦线合一", "视网膜清晰锁焦", { color: "#059669", align: "left", arm: 16, alpha: slide, titleSize: 22, subSize: 18 });
+
+  // Sharp Clear Classroom Preview Card below proving restored clarity!
+  V6.drawVisionPOV(ctx, classImg, 92, 984, 896, 364, {
+    radius: 26,
+    blurPx: V6.lerp(4.0, 0, slide),
+    astigGhost: V6.lerp(0.85, 0, slide),
+    scale: 1.06,
+    t
+  });
+  V6.drawGlassCard(ctx, 118, 1008, 396, 60, 18, { fill: "rgba(255, 255, 255, 0.92)" });
+  V6.drawCheck(ctx, 148, 1038, 15, "#059669");
+  ctx.save();
+  ctx.font = '900 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#065F46";
+  ctx.fillText("精准配镜后 · 视界瞬间清澈稳固", 176, 1046);
+  ctx.restore();
+}
+
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+  const sMap = { S01_INTRO: -1, S02_SPLIT_POV: 0, S03_TORIC_OPTICS: 1, S04_RISKS: 2, S05_CORRECTION: 3, S06_OUTRO: 4 };
+  const idx = sMap[sc] != null ? sMap[sc] : -1;
+  V6.setPillNav(STEPS, idx, { warnIndex: (sc === "S04_RISKS" ? 2 : -1), doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("家长最纠结的问题",
+      '孩子散光 50°、75°<br>到底<span class="hl-warn">要不要配镜</span>？',
+      "近视可以观察，散光不建议硬拖");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw-warn" });
+  } else if (sc === "S02_SPLIT_POV") {
+    V6.setHeader("01 · 一眼分清区别",
+      '近视是<span class="hl">看远糊</span><br>散光是<span class="hl-violet">不聚焦 · 重影累</span>',
+      "实景教室黑板第一视角对比");
+    drawSplitPOV(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw" });
+  } else if (sc === "S03_TORIC_OPTICS") {
+    V6.setHeader("02 · 散光底层机制",
+      '光线聚不成一点<br>孩子被迫<span class="hl-warn">眯眼歪头代偿</span>',
+      "橄榄球角膜造成前后两条焦线，越看越累", "warn");
+    drawToricOptics(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S04_RISKS") {
+    V6.setHeader("03 · 长期不矫正风险",
+      '儿童角膜还在发育<br>散光<span class="hl-warn">极易不稳定</span>',
+      "拖延会加重疲劳、涨度数，甚至诱发弱视斜视", "warn");
+    drawRisks(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S05_CORRECTION") {
+    V6.setHeader("04 · 科学应对原则",
+      '有症状及时<span class="hl-ok">精准配镜</span><br>稳住视力比什么都重要',
+      "散光柱镜将两条焦线合二为一，彻底解放睫状肌", "ok");
+    drawCorrection(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-ok" });
+  } else if (sc === "S06_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

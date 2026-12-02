@@ -1,0 +1,79 @@
+{
+  "prefix": "ep22",
+  "title": "眼轴越长，近视就一定越深吗？",
+  "episode_tag": "视光小课堂 · EP22",
+  "lead_in": 0.22,
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-XiaoyiNeural",
+    "rate": "+8%",
+    "pitch": "-4Hz"
+  },
+  "segments": [
+    {
+      "id": "e22_01_intro",
+      "scene": "S01_INTRO",
+      "beat": "report_scan",
+      "text": "很多家长拿到生物测量仪报告单，第一眼就盯着眼轴长度。是不是眼轴长，就代表近视很深？其实不一定！",
+      "tts_text": "很多家长拿到生物测量仪报告单，第一眼就盯着眼轴长度。是不是眼轴长，就代表近视很深？其实不一定！",
+      "subtitle": "拿到生物测量仪报告单，眼轴长就一定近视很深吗？其实不一定！",
+      "highlights": ["眼轴长", "其实不一定"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_16",
+      "sfx": "scan_sweep"
+    },
+    {
+      "id": "e22_02_triad",
+      "scene": "S02_TRIAD",
+      "beat": "three_metrics",
+      "text": "眼轴是评估近视风险最重要的指标，但一定要结合孩子年龄、角膜曲率一起看。",
+      "tts_text": "眼轴是评估近视风险最重要的指标，但一定要结合孩子年龄、角膜曲率一起看。",
+      "subtitle": "看眼轴绝不能孤立看！必须结合「年龄 + 角膜曲率」综合评估",
+      "highlights": ["年龄", "角膜曲率", "综合评估"],
+      "rate": "+8%",
+      "post_pause": 0.22,
+      "pose": "kaka_03",
+      "sfx": "focus_click"
+    },
+    {
+      "id": "e22_03_flat_vs_steep",
+      "scene": "S03_DUAL_OPTICS",
+      "beat": "k_compensation",
+      "text": "有的孩子天生角膜曲率平，哪怕眼轴偏长，近视度数并不高；反过来，角膜曲率很陡的孩子，眼轴不长，度数也涨得快。",
+      "tts_text": "有的孩子天生角膜曲率平，哪怕眼轴偏长，近视度数并不高；反过来，角膜曲率很陡的孩子，眼轴不长，度数也涨得快。",
+      "subtitle": "平角膜 + 长眼轴 = 度数可能不高；陡角膜 + 短眼轴 = 度数也涨得快！",
+      "highlights": ["平角膜", "度数可能不高", "陡角膜", "涨得快"],
+      "rate": "+8%",
+      "post_pause": 0.26,
+      "pose": "kaka_05",
+      "sfx": "snap_lock"
+    },
+    {
+      "id": "e22_04_velocity",
+      "scene": "S04_VELOCITY",
+      "beat": "speed_alert",
+      "text": "只看一个数值很容易误判，不要单纯被一个数字吓到焦虑。重点看眼轴增长速度！一年眼轴涨超过零点二毫米，就要高度警惕。",
+      "tts_text": "只看一个数值很容易误判，不要单纯被一个数字吓到焦虑。重点看眼轴增长速度！一年眼轴涨超过零点二毫米，就要高度警惕。",
+      "subtitle": "别被单一数字吓到！真正重点看增速：一年涨 ＞ 0.2mm 高度警惕！",
+      "highlights": ["重点看增速", "＞ 0.2mm", "高度警惕"],
+      "rate": "+8%",
+      "post_pause": 0.26,
+      "pose": "kaka_08",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e22_05_outro",
+      "scene": "S05_OUTRO",
+      "beat": "outro_cta",
+      "text": "定期复查、综合评估，才是靠谱的近视防控。有报告单看不懂的，可以带来店里，我帮你免费解读！",
+      "tts_text": "定期复查、综合评估，才是靠谱的近视防控。有报告单看不懂的，可以带来店里，我帮你免费解读！",
+      "subtitle": "定期复查综合评估！报告单看不懂的，欢迎带到店里免费解读",
+      "highlights": ["报告单", "免费解读"],
+      "rate": "+7%",
+      "post_pause": 0.60,
+      "pose": "kaka_02",
+      "sfx": "glass_chime"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "prefix": "ep20",
+  "title": "低度近视25度、50度，要不要戴眼镜？",
+  "episode_tag": "视光小课堂 · EP20",
+  "lead_in": 0.22,
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-XiaoyiNeural",
+    "rate": "+8%",
+    "pitch": "-4Hz"
+  },
+  "segments": [
+    {
+      "id": "e20_01_intro",
+      "scene": "S01_INTRO",
+      "beat": "hook",
+      "text": "很多家长特别纠结：孩子刚查出二十五度、五十度假性近视、低度近视，到底要不要戴眼镜？",
+      "tts_text": "很多家长特别纠结：孩子刚查出二十五度、五十度假性近视、低度近视，到底要不要戴眼镜？",
+      "subtitle": "刚查出 25°、50° 低度近视，到底要不要戴眼镜？",
+      "highlights": ["25°、50°", "要不要戴眼镜"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_07",
+      "sfx": "focus_click"
+    },
+    {
+      "id": "e20_02_reframe",
+      "scene": "S02_REFRAME",
+      "beat": "not_degree",
+      "text": "我告诉各位家长标准答案：不分度数高低，只看用眼状态！",
+      "tts_text": "我告诉各位家长标准答案：不分度数高低，只看用眼状态！",
+      "subtitle": "标准答案只有一句：不分度数高低，只看用眼状态！",
+      "highlights": ["不分度数高低", "只看用眼状态"],
+      "rate": "+7%",
+      "post_pause": 0.26,
+      "pose": "kaka_08",
+      "sfx": "snap_lock"
+    },
+    {
+      "id": "e20_03_symptoms",
+      "scene": "S03_SYMPTOMS",
+      "beat": "four_lamps",
+      "text": "如果孩子上课看不清黑板、容易眯眼、频繁揉眼、用眼疲劳，哪怕只有二十五度，也需要干预矫正。",
+      "tts_text": "如果孩子上课看不清黑板、容易眯眼、频繁揉眼、用眼疲劳，哪怕只有二十五度，也需要干预矫正。",
+      "subtitle": "看不清黑板 / 眯眼 / 揉眼 / 视疲劳 → 哪怕只有 25°，也需干预！",
+      "highlights": ["看不清黑板", "眯眼", "哪怕只有 25°"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_03",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e20_04_hard_push",
+      "scene": "S04_HARD_PUSH",
+      "beat": "surge_curve",
+      "text": "如果硬扛不戴，孩子会一直用力调节、代偿看东西，眼轴涨得飞快，几个月就变成一百度、两百度真性近视。儿童近视一旦成真，终身不可逆！",
+      "tts_text": "如果硬扛不戴，孩子会一直用力调节、代偿看东西，眼轴涨得飞快，几个月就变成一百度、两百度真性近视。儿童近视一旦成真，终身不可逆！",
+      "subtitle": "硬扛不戴 → 持续用力代偿 → 几个月飙到 100°~200° 真性近视（终身不可逆）！",
+      "highlights": ["用力代偿", "100°~200°", "终身不可逆"],
+      "rate": "+8%",
+      "post_pause": 0.28,
+      "pose": "kaka_09",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e20_05_golden",
+      "scene": "S05_GOLDEN",
+      "beat": "golden_window",
+      "text": "低度阶段是黄金干预期，科学配镜、合理防控，完全可以稳住度数、延缓增长。",
+      "tts_text": "低度阶段是黄金干预期，科学配镜、合理防控，完全可以稳住度数、延缓增长。",
+      "subtitle": "25°~50° 是「黄金干预期」：科学配镜 + 合理防控，完全可以稳住！",
+      "highlights": ["黄金干预期", "科学配镜", "稳住"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_06",
+      "sfx": "power_up"
+    },
+    {
+      "id": "e20_06_outro",
+      "scene": "S06_OUTRO",
+      "beat": "outro_cta",
+      "text": "关注卡卡老师，评论区说说孩子的度数和用眼情况，帮你把好第一关！",
+      "tts_text": "关注卡卡老师，评论区说说孩子的度数和用眼情况，帮你把好第一关！",
+      "subtitle": "关注卡卡老师，带你看懂孩子的眼睛！",
+      "highlights": ["卡卡老师"],
+      "rate": "+7%",
+      "post_pause": 0.60,
+      "pose": "kaka_02",
+      "sfx": "glass_chime"
+    }
+  ]
+}

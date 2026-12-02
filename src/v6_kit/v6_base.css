@@ -1,0 +1,481 @@
+/* ==========================================================================
+   Kaka Vision Video Kit v6.0 — Apple × ZEISS Minimalist Optical Lab Design System
+   9:16 Vertical (1080 × 1920 @ 30fps) · Teacher Kaka Mode B (Intro + Outro only)
+   ========================================================================== */
+
+:root {
+  --bg-top: #F7F9FC;
+  --bg-mid: #F2F5FA;
+  --bg-bot: #EBF1F8;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --muted: #64748B;
+  --hairline: rgba(15, 23, 42, 0.09);
+  --accent: #0071E3;
+  --accent-soft: rgba(0, 113, 227, 0.10);
+  --accent-2: #0284C7;
+  --warn: #E11D48;
+  --warn-soft: rgba(225, 29, 72, 0.10);
+  --ok: #059669;
+  --ok-soft: rgba(5, 150, 105, 0.10);
+  --amber: #D97706;
+  --amber-soft: rgba(217, 119, 6, 0.11);
+  --violet: #6D28D9;
+  --violet-soft: rgba(109, 40, 217, 0.10);
+  --glass: rgba(255, 255, 255, 0.80);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.94);
+  --shadow-soft: 0 18px 46px rgba(15, 23, 42, 0.065), 0 2px 8px rgba(15, 23, 42, 0.035);
+  --shadow-float: 0 24px 60px rgba(15, 23, 42, 0.095), 0 4px 14px rgba(15, 23, 42, 0.045);
+}
+
+body[data-theme="optics"] {
+  --bg-top: #F8FAFD;
+  --bg-mid: #F2F6FB;
+  --bg-bot: #EBF2F9;
+  --accent: #0071E3;
+  --accent-soft: rgba(0, 113, 227, 0.10);
+  --accent-2: #0284C7;
+}
+
+body[data-theme="warm"] {
+  --bg-top: #FCFBF8;
+  --bg-mid: #F8F5EE;
+  --bg-bot: #F2ECE0;
+  --accent: #0D9488;
+  --accent-soft: rgba(13, 148, 136, 0.10);
+  --accent-2: #059669;
+  --warn: #D97706;
+  --warn-soft: rgba(217, 119, 6, 0.11);
+}
+
+body[data-theme="clinical"] {
+  --bg-top: #F7F8FC;
+  --bg-mid: #F1F3F9;
+  --bg-bot: #EAEFF7;
+  --accent: #4338CA;
+  --accent-soft: rgba(67, 56, 202, 0.10);
+  --accent-2: #0284C7;
+  --warn: #DC2626;
+  --warn-soft: rgba(220, 38, 38, 0.10);
+}
+
+body[data-theme="neural"] {
+  --bg-top: #F5FAFE;
+  --bg-mid: #EEF6FC;
+  --bg-bot: #E7F1FA;
+  --accent: #0284C7;
+  --accent-soft: rgba(2, 132, 199, 0.10);
+  --accent-2: #7C3AED;
+  --warn: #E11D48;
+  --warn-soft: rgba(225, 29, 72, 0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg-top);
+  color: var(--ink);
+  font-family: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "SF Pro Display", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-variant-numeric: tabular-nums;
+}
+
+#root {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 920px 680px at 14% 8%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(ellipse 760px 640px at 88% 82%, var(--accent-soft) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+}
+
+/* Whisper-subtle architectural optical lab dot-grid (2.5% opacity) */
+#v6-grid-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1.2px, transparent 1.2px);
+  background-size: 40px 40px;
+  opacity: 0.7;
+}
+
+/* Optional Photographic / Plate Background Layer */
+#v6-plate-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#v6-plate-img {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  object-fit: cover;
+  will-change: transform, filter;
+}
+#v6-plate-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgba(250, 251, 253, 0.88) 0%,
+    rgba(250, 251, 253, 0.42) 32%,
+    rgba(250, 251, 253, 0.06) 62%,
+    rgba(250, 251, 253, 0.72) 100%);
+}
+
+/* Primary 1080×1920 30fps Optical Physics & Motion Graphics Canvas */
+#stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ==================== SLIM APPLE SPATIAL TOP PILL NAV ==================== */
+#v6-top-bar {
+  position: absolute;
+  top: 146px;
+  left: 92px;
+  right: 92px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.v6-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.v6-brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-soft);
+}
+
+#v6-pill-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.v6-pill-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #64748B;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: none;
+}
+.v6-pill-step .p-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(100, 116, 139, 0.35);
+}
+.v6-pill-step.done {
+  color: #0F172A;
+}
+.v6-pill-step.done .p-dot {
+  background: var(--ok);
+}
+.v6-pill-step.active {
+  background: #FFFFFF;
+  color: #0F172A;
+  font-weight: 800;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.09);
+}
+.v6-pill-step.active .p-dot {
+  background: var(--accent);
+}
+.v6-pill-step.active.warn .p-dot {
+  background: var(--warn);
+}
+
+/* ==================== MINIMAL EDITORIAL HEADER ==================== */
+#v6-header {
+  position: absolute;
+  top: 222px;
+  left: 92px;
+  right: 92px;
+  z-index: 26;
+  pointer-events: none;
+}
+#v6-eyebrow {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+#v6-eyebrow.warn { color: var(--warn); }
+#v6-eyebrow.ok { color: var(--ok); }
+
+#v6-title {
+  font-size: 54px;
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-shadow: 0 1px 18px rgba(255, 255, 255, 0.85);
+}
+#v6-title .hl { color: var(--accent); }
+#v6-title .hl-warn { color: var(--warn); }
+#v6-title .hl-ok { color: var(--ok); }
+#v6-title .hl-violet { color: var(--violet); }
+#v6-title .hl-amber { color: var(--amber); }
+
+#v6-subhead {
+  margin-top: 10px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.8);
+}
+
+/* Optional HTML Spatial Overlay Layer (for crisp editorial cards when needed) */
+#v6-html-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* ==================== FRAMELESS LUMINOUS SUBTITLE BAR ==================== */
+#v6-sub-wrap {
+  position: absolute;
+  left: 92px;
+  right: 92px;
+  top: 1476px;
+  min-height: 132px;
+  z-index: 38;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+#v6-sub-wrap.intro-shift {
+  left: 92px;
+  right: 452px;
+  top: 1438px;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+#v6-sub-text {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.40;
+  letter-spacing: 0.01em;
+  color: #0F172A;
+  text-shadow:
+    0 0 28px rgba(252, 253, 255, 0.99),
+    0 0 14px rgba(252, 253, 255, 0.98),
+    0 0 6px rgba(255, 255, 255, 0.96),
+    0 2px 4px rgba(255, 255, 255, 0.92);
+}
+
+#v6-sub-wrap.intro-shift #v6-sub-text {
+  font-size: 31px;
+  line-height: 1.42;
+}
+
+#v6-sub-text.dark-plate {
+  color: #FFFFFF;
+  text-shadow:
+    0 2px 24px rgba(0, 0, 0, 0.72),
+    0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+#v6-sub-text .kw {
+  color: var(--accent);
+  font-weight: 900;
+}
+#v6-sub-text .kw-warn {
+  color: var(--warn);
+  font-weight: 900;
+}
+#v6-sub-text .kw-ok {
+  color: var(--ok);
+  font-weight: 900;
+}
+#v6-sub-text.dark-plate .kw {
+  color: #7DD3FC;
+}
+#v6-sub-text.dark-plate .kw-warn {
+  color: #FDA4AF;
+}
+
+/* ==================== TEACHER KAKA MODE B (INTRO + OUTRO ONLY) ==================== */
+/* Opening Half-Body Host (strictly shown ONLY during Intro beat) */
+#v6-kaka-intro {
+  position: absolute;
+  right: 76px;
+  top: 1236px;
+  width: 374px;
+  height: 392px;
+  z-index: 36;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+}
+#v6-kaka-intro-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform-origin: 50% 72%;
+  filter: drop-shadow(0 16px 32px rgba(15, 23, 42, 0.14));
+}
+
+/* Grounded Full-Body Outro Stage (strictly shown ONLY during Outro beat) */
+#v6-outro-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  opacity: 0;
+  pointer-events: none;
+}
+#v6-outro-bg {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  object-fit: cover;
+}
+#v6-outro-scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 620px;
+  background: linear-gradient(180deg, rgba(252, 251, 248, 0.88) 0%, rgba(252, 251, 248, 0.45) 62%, rgba(252, 251, 248, 0) 100%);
+}
+#v6-outro-lockup {
+  position: absolute;
+  top: 224px;
+  left: 92px;
+  right: 92px;
+  text-align: center;
+}
+.outro-kicker {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.outro-h1 {
+  font-size: 62px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #0F172A;
+}
+.outro-sub {
+  margin-top: 12px;
+  font-size: 27px;
+  font-weight: 600;
+  color: #475569;
+}
+
+#v6-outro-cta {
+  position: absolute;
+  left: 92px;
+  right: 92px;
+  top: 454px;
+  padding: 26px 32px;
+  border-radius: 26px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(22px);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow-float);
+}
+.outro-cta-title {
+  font-size: 30px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.35;
+}
+.outro-cta-note {
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Physically Grounded Contact + Directional Sunlight Cast Shadow */
+#v6-outro-cast {
+  position: absolute;
+  left: 444px;
+  top: 1554px;
+  width: 390px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(92, 74, 52, 0.24) 0%, rgba(92, 74, 52, 0.10) 52%, rgba(92, 74, 52, 0) 80%);
+  transform: skewX(-28deg);
+  filter: blur(6px);
+}
+#v6-outro-contact {
+  position: absolute;
+  left: 540px;
+  top: 1556px;
+  width: 244px;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(64, 50, 36, 0.36) 0%, rgba(64, 50, 36, 0.15) 55%, rgba(64, 50, 36, 0) 80%);
+  filter: blur(3px);
+}
+#v6-outro-kaka-wrap {
+  position: absolute;
+  left: 50%;
+  top: 748px;
+  width: 556px;
+  transform: translateX(-50%);
+  transform-origin: 50% 98%;
+}
+#v6-outro-kaka-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(12px 10px 22px rgba(68, 54, 40, 0.13));
+}

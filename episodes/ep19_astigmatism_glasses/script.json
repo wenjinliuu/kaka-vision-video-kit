@@ -1,0 +1,92 @@
+{
+  "prefix": "ep19",
+  "title": "孩子散光要不要配镜？",
+  "episode_tag": "视光小课堂 · EP19",
+  "lead_in": 0.22,
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-XiaoyiNeural",
+    "rate": "+8%",
+    "pitch": "-4Hz"
+  },
+  "segments": [
+    {
+      "id": "e19_01_intro",
+      "scene": "S01_INTRO",
+      "beat": "hook",
+      "text": "很多家长问我：孩子散光只有五十度、七十五度，要不要配镜？能不能不用戴？我跟大家说一句大实话：近视可以观察，散光不建议拖！",
+      "tts_text": "很多家长问我：孩子散光只有五十度、七十五度，要不要配镜？能不能不用戴？我跟大家说一句大实话：近视可以观察，散光不建议拖！",
+      "subtitle": "散光只有 50°、75° 要不要戴镜？大实话：近视可观察，散光不建议拖！",
+      "highlights": ["近视可观察", "散光不建议拖"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_07",
+      "sfx": "focus_click"
+    },
+    {
+      "id": "e19_02_split_pov",
+      "scene": "S02_SPLIT_POV",
+      "beat": "split_compare",
+      "text": "近视是看远看不清，而散光是眼睛不聚焦、容易累、容易斜。",
+      "tts_text": "近视是看远看不清，而散光是眼睛不聚焦、容易累、容易斜。",
+      "subtitle": "近视 = 看远均匀模糊；散光 = 不聚焦、看物重影、极易疲劳！",
+      "highlights": ["看远均匀模糊", "不聚焦", "重影"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_04",
+      "sfx": "scan_sweep"
+    },
+    {
+      "id": "e19_03_toric_optics",
+      "scene": "S03_TORIC_OPTICS",
+      "beat": "rugby_cornea",
+      "text": "轻微散光如果长期不矫正，孩子会习惯性眯眼、歪头、揉眼睛、看东西重影。",
+      "tts_text": "轻微散光如果长期不矫正，孩子会习惯性眯眼、歪头、揉眼睛、看东西重影。",
+      "subtitle": "角膜弧度不均形成前后两条焦线 → 孩子会眯眼、歪头、揉眼、看字重影",
+      "highlights": ["前后两条焦线", "眯眼", "歪头", "重影"],
+      "rate": "+8%",
+      "post_pause": 0.22,
+      "pose": "kaka_03",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e19_04_risks",
+      "scene": "S04_RISKS",
+      "beat": "dev_risk",
+      "text": "时间久了，视疲劳加重、度数涨得更快，甚至容易诱发弱视、斜视。儿童的角膜还在发育，散光非常容易不稳定。",
+      "tts_text": "时间久了，视疲劳加重、度数涨得更快，甚至容易诱发弱视、斜视。儿童的角膜还在发育，散光非常容易不稳定。",
+      "subtitle": "发育期角膜不稳定 → 拖久了视疲劳加重、涨度数，甚至诱发弱视斜视！",
+      "highlights": ["角膜不稳定", "涨度数", "弱视斜视"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_09",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e19_05_correction",
+      "scene": "S05_CORRECTION",
+      "beat": "cylinder_lock",
+      "text": "所以小朋友散光，只要影响视物、有疲劳症状，一定要及时精准配镜矫正，稳住视力比什么都重要。",
+      "tts_text": "所以小朋友散光，只要影响视物、有疲劳症状，一定要及时精准配镜矫正，稳住视力比什么都重要。",
+      "subtitle": "只要影响视物或有疲劳症状，及时精准配镜合焦，稳住视力最重要！",
+      "highlights": ["及时精准配镜", "稳住视力"],
+      "rate": "+8%",
+      "post_pause": 0.26,
+      "pose": "kaka_06",
+      "sfx": "snap_lock"
+    },
+    {
+      "id": "e19_06_outro",
+      "scene": "S06_OUTRO",
+      "beat": "outro_cta",
+      "text": "关注卡卡老师，评论区发孩子散光度数，我帮你判断要不要配镜！",
+      "tts_text": "关注卡卡老师，评论区发孩子散光度数，我帮你判断要不要配镜！",
+      "subtitle": "关注卡卡老师，带你看懂孩子的眼睛！",
+      "highlights": ["卡卡老师"],
+      "rate": "+7%",
+      "post_pause": 0.60,
+      "pose": "kaka_02",
+      "sfx": "glass_chime"
+    }
+  ]
+}

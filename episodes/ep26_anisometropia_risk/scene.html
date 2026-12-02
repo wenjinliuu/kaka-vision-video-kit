@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP26 · 屈光参差的孩子，不戴镜会有什么后果？ (v6.0 3D立体视坍塌成2D实验)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="neural">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <img id="plate-classroom" src="../../assets/v6_plates/v6_bg_classroom_chalkboard.jpg" style="display:none;" alt="" />
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 30秒警示</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_mint.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 屈光参差（下篇）</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">早矫正 · 早平衡 · 保住完整立体视功能</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">屈光参差 = 儿童视力隐形杀手，千万别凑活</div>
+      <div class="outro-cta-note">查出两眼度数差 ≥ 100°？第一时间科学验配平衡</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const classImg = document.getElementById("plate-classroom");
+const STEPS = ["体感眩晕", "废用差眼", "立体视坍塌", "早矫保功能"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- S01 INTRO: Live Binocular Diplopia Wobble Classroom POV ---------- */
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const dbl = V6.smoothstep(0.08, 0.50, p);
+
+  V6.drawVisionPOV(ctx, classImg, 92, 492, 896, 560, {
+    radius: 28,
+    blurPx: 2.2 * dbl,
+    doubleVision: 0.92 * dbl,
+    scale: 1.12,
+    border: "rgba(225, 29, 72, 0.45)",
+    t
+  });
+
+  // Floating symptom chips cleanly above intro Kaka!
+  const tags = ["看东西重影", "眩晕头昏", "极易视疲劳"];
+  tags.forEach((lbl, i) => {
+    const x = 92 + i * 204;
+    V6.drawGlassCard(ctx, x, 1088, 192, 74, 20, { fill: "rgba(255, 241, 242, 0.94)", border: "rgba(225, 29, 72, 0.35)" });
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = '900 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+    ctx.fillText(lbl, x + 96, 1134);
+    ctx.restore();
+  });
+}
+
+/* ---------- S02 DISUSE MASK: Left Overload vs Right Frosted Eye-Patch Curtain ---------- */
+function drawDisuse(state) {
+  const t = state.t, p = state.segProg;
+  const curtain = V6.easeInOutCubic(V6.smoothstep(0.12, 0.72, p));
+
+  // Left Eye Field: Working Overtime
+  V6.drawGlassCard(ctx, 92, 488, 434, 836, 28, { accentTop: "#0284C7" });
+  V6.drawVisionPOV(ctx, classImg, 116, 540, 386, 420, { radius: 20, blurPx: 0, scale: 1.1, t });
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("好眼 · 单眼硬扛", 309, 1030);
+  ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0284C7";
+  ctx.fillText("长期承担 100% 视觉工作", 309, 1076);
+
+  // Overload meter bar
+  ctx.fillStyle = "rgba(2, 132, 199, 0.12)";
+  V6.roundRectPath(ctx, 136, 1130, 346, 26, 13); ctx.fill();
+  ctx.fillStyle = "#E11D48";
+  V6.roundRectPath(ctx, 136, 1130, 346 * V6.lerp(0.55, 0.98, curtain), 26, 13); ctx.fill();
+  ctx.font = '800 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+  ctx.fillText(`好眼代偿负荷：${Math.round(V6.lerp(60, 145, curtain))}%`, 309, 1196);
+  ctx.restore();
+
+  // Right Eye Field: Sliding Shut Behind Frosted Disuse Curtain!
+  V6.drawGlassCard(ctx, 554, 488, 434, 836, 28, { accentTop: "#E11D48" });
+  V6.drawVisionPOV(ctx, classImg, 578, 540, 386, 420, { radius: 20, blurPx: 9, scale: 1.1, t });
+
+  // Frosted disuse shutter curtain sliding down from top!
+  ctx.save();
+  V6.roundRectPath(ctx, 578, 540, 386, 420, 20);
+  ctx.clip();
+  const shutH = 420 * curtain;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+  ctx.fillRect(578, 540, 386, shutH);
+  if (curtain > 0.35) {
+    ctx.globalAlpha = V6.clamp01((curtain - 0.35) / 0.4);
+    V6.drawCross(ctx, 771, 540 + shutH / 2 - 22, 26, "#E11D48");
+    ctx.textAlign = "center";
+    ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#FFFFFF";
+    ctx.fillText("差眼彻底废用", 771, 540 + shutH / 2 + 36);
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+  ctx.fillText("差眼 · 长期弃用", 771, 1030);
+  ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("被大脑关进小黑屋逐渐退化", 771, 1076);
+  ctx.fillStyle = "rgba(225, 29, 72, 0.10)";
+  V6.roundRectPath(ctx, 598, 1130, 346, 26, 13); ctx.fill();
+  ctx.font = '800 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#E11D48";
+  ctx.fillText("有效刺激：0% OFFLINE", 771, 1196);
+  ctx.restore();
+}
+
+/* ---------- S03 SIGNATURE JAW-DROPPER: 3D Architectural Staircase & Floating Sphere Collapsing into Flat 2D Paper! ---------- */
+function drawStereoCollapse(state) {
+  const t = state.t, p = state.segProg;
+  // depth goes smoothly from 1.0 (rich 3D stereo depth) -> 0.0 (collapsed flat 2D cardboard silhouette!)
+  const collapse = V6.easeInOutCubic(V6.smoothstep(0.18, 0.68, p));
+  const depth = 1 - collapse;
+
+  // Upper Interactive 3D->2D Spatial Depth Stage
+  V6.drawGlassCard(ctx, 92, 474, 896, 514, 28, { accentTop: depth < 0.4 ? "#E11D48" : "#0284C7" });
+  ctx.save();
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = depth < 0.4 ? "#E11D48" : "#0284C7";
+  ctx.fillText(depth < 0.4 ? "立体视缺失 · 真实纵深坍塌成平面纸片！" : "正常双眼立体视 · 清晰感知前后 3D 纵深", 136, 526);
+
+  // Draw 4 Isometric Architectural Steps + Floating Depth Sphere that physically flatten as depth -> 0!
+  const baseX = 220, baseY = 890;
+  const stepW = 148, stepH = 54;
+  const isoDX = 64 * depth;
+  const isoDY = -44 * depth;
+
+  for (let i = 0; i < 4; i++) {
+    const sx = baseX + i * stepW;
+    const sy = baseY - i * stepH;
+    const h = (i + 1) * stepH;
+
+    // Top 3D tread face (shrinks to 0px flat line when depth -> 0!)
+    if (depth > 0.02) {
+      ctx.fillStyle = `rgba(224, 242, 254, ${(0.95 * depth).toFixed(2)})`;
+      ctx.strokeStyle = "rgba(2, 132, 199, 0.45)"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + isoDX, sy + isoDY);
+      ctx.lineTo(sx + stepW + isoDX, sy + isoDY);
+      ctx.lineTo(sx + stepW, sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Right side depth wall (only on rightmost step)
+      if (i === 3) {
+        ctx.fillStyle = `rgba(186, 230, 253, ${(0.85 * depth).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(sx + stepW, sy);
+        ctx.lineTo(sx + stepW + isoDX, sy + isoDY);
+        ctx.lineTo(sx + stepW + isoDX, baseY + stepH + isoDY);
+        ctx.lineTo(sx + stepW, baseY + stepH);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // Front face (transitions from luminous sculpted blue-white -> flat lifeless 2D gray!)
+    const r = Math.round(V6.lerp(203, 248, depth));
+    const g = Math.round(V6.lerp(213, 250, depth));
+    const b = Math.round(V6.lerp(225, 255, depth));
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.strokeStyle = depth < 0.35 ? "#94A3B8" : "#0284C7";
+    ctx.lineWidth = 2.4;
+    ctx.fillRect(sx, sy, stepW, h);
+    ctx.strokeRect(sx, sy, stepW, h);
+  }
+
+  // Floating 3D Sphere above stairs -> collapses into flat 2D circle with zero shadow/depth!
+  const sphX = 520 + isoDX * 0.5;
+  const sphY = 648 + Math.sin(t * 2.8) * 8 * depth;
+  const sphR = 54;
+  if (depth > 0.08) {
+    // Ground depth shadow
+    ctx.fillStyle = `rgba(2, 132, 199, ${(0.20 * depth).toFixed(2)})`;
+    ctx.beginPath(); ctx.ellipse(sphX, 760, 44 * depth, 12 * depth, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  const sg = ctx.createRadialGradient(sphX - 18 * depth, sphY - 18 * depth, 4, sphX, sphY, sphR);
+  sg.addColorStop(0, depth > 0.3 ? "#FFFFFF" : "#CBD5E1");
+  sg.addColorStop(0.5, depth > 0.3 ? "#38BDF8" : "#94A3B8");
+  sg.addColorStop(1, depth > 0.3 ? "#0284C7" : "#94A3B8");
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.arc(sphX, sphY, sphR, 0, Math.PI * 2); ctx.fill();
+
+  // Status Badge inside stage top-right
+  V6.drawGlassCard(ctx, 718, 500, 236, 56, 28, {
+    fill: depth < 0.4 ? "rgba(255, 241, 242, 0.96)" : "rgba(240, 249, 255, 0.96)",
+    border: depth < 0.4 ? "rgba(225, 29, 72, 0.45)" : "rgba(2, 132, 199, 0.40)"
+  });
+  ctx.textAlign = "center";
+  ctx.font = '900 22px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = depth < 0.4 ? "#E11D48" : "#0284C7";
+  ctx.fillText(depth < 0.4 ? "2D 扁平无纵深" : "3D 立体纵深", 836, 536);
+  ctx.restore();
+
+  // 4 Escalating Hazard Cards Below
+  const hazards = [
+    { k: "01 度数快速飙升", v: "好眼超负荷代偿拉长", at: 0.05 },
+    { k: "02 诱发斜视", v: "眼位控制失衡外偏", at: 0.22 },
+    { k: "03 单眼弱视", v: "差眼视神经不可逆退化", at: 0.40 },
+    { k: "04 立体视缺失", v: "下楼梯/接球判断不准距离", at: 0.56 }
+  ];
+  hazards.forEach((h, i) => {
+    const en = V6.easeOutCubic((p - h.at) / 0.18);
+    const x = 92 + (i % 2) * 458;
+    const y = 1024 + Math.floor(i / 2) * 168;
+    V6.drawGlassCard(ctx, x, y, 438, 144, 22, {
+      alpha: Math.max(0.22, en),
+      accentTop: i === 3 ? "#7C3AED" : "#E11D48",
+      fill: i === 3 && en > 0.5 ? "rgba(245, 243, 255, 0.95)" : "rgba(255, 255, 255, 0.92)"
+    });
+    ctx.save(); ctx.globalAlpha = Math.max(0.28, en);
+    V6.drawCross(ctx, x + 36, y + 72, 16, i === 3 ? "#7C3AED" : "#E11D48");
+    ctx.font = '900 27px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(h.k, x + 68, y + 60);
+    ctx.font = '600 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText(h.v, x + 68, y + 102);
+    ctx.restore();
+  });
+}
+
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+  const sMap = { S01_INTRO: 0, S02_DISUSE: 1, S03_COLLAPSE: 2, S04_OUTRO: 3 };
+  const idx = sMap[sc] != null ? sMap[sc] : 0;
+  V6.setPillNav(STEPS, idx, { warnIndex: (sc !== "S04_OUTRO" ? idx : -1), doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("30 秒警示 · 屈光参差",
+      '屈光参差不戴镜<br>千万别拖、别<span class="hl-warn">凑活</span>！',
+      "双眼失衡会带来重影、头晕和剧烈视疲劳", "warn");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw-warn" });
+  } else if (sc === "S02_DISUSE") {
+    V6.setHeader("01 · 隐蔽的代偿陷阱",
+      '习惯只用<span class="hl">好眼</span>看<br>彻底<span class="hl-warn">废用差眼</span>！',
+      "家长表面看不出异样，差眼却正在悄悄下线", "warn");
+    drawDisuse(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S03_COLLAPSE") {
+    V6.setHeader("02 · 四大连锁严重后果",
+      '儿童视力<span class="hl-warn">隐形杀手</span><br>3D 立体视直接坍塌！',
+      "度数飙升 · 斜视 · 单眼弱视 · 失去空间立体感", "warn");
+    drawStereoCollapse(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S04_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP17 · 孩子配眼镜不踩坑，必看攻略 (v6.0 极简光学实验室)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="optics">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <!-- SLIM TOP NAVIGATION -->
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 避坑攻略</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <!-- MINIMAL EDITORIAL HEADER -->
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <!-- FRAMELESS LUMINOUS SUBTITLE -->
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <!-- TEACHER KAKA MODE B: INTRO HALF-BODY (ONLY ON S01_INTRO) -->
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <!-- TEACHER KAKA MODE B: GROUNDED FULL-BODY OUTRO (ONLY ON S07_OUTRO) -->
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_gallery.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 配镜四关自查卡</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">科学验配 · 不让好镜片白花冤枉钱</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">① 30min足矫验光 · ② 轻韧防滑框 · ③ 选光学功能 · ④ 实框点瞳</div>
+      <div class="outro-cta-note">点个收藏，下次带孩子配镜照着逐项把关</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const STEPS = ["验光", "镜框", "镜片", "加工"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- S01 INTRO: High-Craft Eyeglasses + Bad-Fit Dizzy Lens Sweep ---------- */
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const cx = 540, cy = 835;
+
+  // Crisp subtle circular optical blueprint halo behind glasses
+  ctx.save();
+  ctx.strokeStyle = "rgba(0, 113, 227, 0.12)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath(); ctx.arc(cx, cy, 310, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.06)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, 240, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  // Subtle optotype chart floating cleanly behind the glasses
+  const badWave = V6.smoothstep(0.36, 0.65, p);
+  const wobbleX = Math.sin(t * 5.2) * 14 * badWave;
+  ctx.save();
+  ctx.globalAlpha = 0.25;
+  V6.drawOptotypeE(ctx, cx - 125 + wobbleX, cy, 56, 0, "#0F172A");
+  V6.drawOptotypeE(ctx, cx + 125 - wobbleX, cy, 56, 2, "#0F172A");
+  if (badWave > 0.1) {
+    ctx.globalAlpha = 0.22 * badWave;
+    V6.drawOptotypeE(ctx, cx - 125 + wobbleX + 18, cy + 8, 56, 0, "#E11D48");
+    V6.drawOptotypeE(ctx, cx + 125 - wobbleX - 18, cy - 8, 56, 2, "#E11D48");
+  }
+  ctx.restore();
+
+  // Floating precision eyeglasses
+  const bob = Math.sin(t * 2.2) * 8;
+  V6.drawEyeglassesFront(ctx, cx, cy + bob, 1.85, {
+    frameColor: "#1E293B",
+    frameWidth: 11,
+    showDefocus: true,
+    defocusOn: badWave < 0.5,
+    t
+  });
+
+  // 4 minimalist checkpoint preview chips arranged neatly below glasses (above intro Kaka!)
+  const labels = ["01 医学验光", "02 科学选框", "03 功能镜片", "04 实框点瞳"];
+  const startX = 92, gap = 16, cw = (896 - gap * 3) / 4;
+  for (let i = 0; i < 4; i++) {
+    const enter = V6.easeOutCubic((p - 0.12 - i * 0.09) / 0.18);
+    if (enter <= 0.01) continue;
+    const x = startX + i * (cw + gap);
+    const y = 1138 + V6.lerp(22, 0, enter);
+    V6.drawGlassCard(ctx, x, y, cw, 76, 18, {
+      alpha: enter,
+      fill: badWave > 0.55 && i === 0 ? "rgba(255, 241, 242, 0.92)" : "rgba(255, 255, 255, 0.86)",
+      border: badWave > 0.55 ? "rgba(225, 29, 72, 0.24)" : "rgba(0, 113, 227, 0.18)"
+    });
+    ctx.save();
+    ctx.globalAlpha = enter;
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = "#0F172A";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(labels[i], x + cw / 2, y + 39);
+    ctx.restore();
+  }
+}
+
+/* ---------- S02 OPTOMETRY: Fever Analogy + 30-Min Clinical Dial & Radar ---------- */
+function drawOptometry(state) {
+  const t = state.t, beat = state.beat, p = state.segProg;
+
+  if (beat === "fever_analogy") {
+    // Clean Left vs Right conceptual comparison (No crowded clutter!)
+    const lIn = V6.easeOutCubic(p / 0.22);
+    const rIn = V6.easeOutCubic((p - 0.24) / 0.24);
+
+    // Top Card: Fever Misconception Analogy
+    V6.drawGlassCard(ctx, 92, 470, 896, 390, 28, { alpha: lIn, accentTop: "#E11D48" });
+    ctx.save();
+    ctx.globalAlpha = lIn;
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = "#E11D48";
+    ctx.fillText("常见误区类比 · 只看症状不查病因", 136, 526);
+
+    // Thermometer graphic on left
+    const tx = 210, ty = 670;
+    ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 4;
+    V6.roundRectPath(ctx, tx - 16, ty - 102, 32, 136, 16); ctx.stroke();
+    ctx.fillStyle = "#E11D48";
+    ctx.beginPath(); ctx.arc(tx, ty + 44, 26, 0, Math.PI * 2); ctx.fill();
+    const mercH = V6.lerp(42, 108, V6.easeOutCubic(p / 0.5));
+    ctx.fillRect(tx - 8, ty + 32 - mercH, 16, mercH);
+    ctx.font = '900 32px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = "#0F172A";
+    ctx.fillText("发烧 39.2°C", 268, 636);
+    ctx.font = '600 22px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = "#64748B";
+    ctx.fillText("只问哪种退烧药好？", 268, 676);
+
+    // Branching Virus vs Bacteria icons
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.18)"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(560, 650); ctx.lineTo(628, 600);
+    ctx.moveTo(560, 650); ctx.lineTo(628, 705);
+    ctx.stroke();
+
+    // Virus node
+    ctx.fillStyle = "rgba(225, 29, 72, 0.10)";
+    ctx.beginPath(); ctx.arc(668, 598, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(668, 598, 12, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4 + t * 0.6;
+      ctx.beginPath();
+      ctx.moveTo(668 + Math.cos(a) * 12, 598 + Math.sin(a) * 12);
+      ctx.lineTo(668 + Math.cos(a) * 20, 598 + Math.sin(a) * 20);
+      ctx.stroke();
+    }
+    ctx.font = '800 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("病毒感染？", 714, 606);
+
+    // Bacteria rod node
+    ctx.fillStyle = "rgba(217, 119, 6, 0.12)";
+    ctx.beginPath(); ctx.arc(668, 706, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#D97706"; ctx.lineWidth = 3;
+    V6.roundRectPath(ctx, 652, 697, 32, 18, 9); ctx.stroke();
+    ctx.fillStyle = "#0F172A";
+    ctx.fillText("细菌感染？", 714, 714);
+
+    V6.drawCross(ctx, 152, 796, 17, "#E11D48");
+    ctx.font = '800 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+    ctx.fillText("不查清病因直接买镜片 = 盲目乱用药！", 184, 804);
+    ctx.restore();
+
+    // Bottom Card: True Medical Optometry Paradigm
+    V6.drawGlassCard(ctx, 92, 916, 896, 420, 28, { alpha: rIn, accentTop: "#0071E3" });
+    ctx.save();
+    ctx.globalAlpha = rIn;
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0071E3";
+    ctx.fillText("专业医学验光 · 全面视觉系统体检", 136, 974);
+
+    // Animated precision optical reticle
+    const rx = 252, ry = 1148;
+    ctx.strokeStyle = "rgba(0, 113, 227, 0.25)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(rx, ry, 92, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#0071E3"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(rx, ry, 62, t * 1.4, t * 1.4 + Math.PI * 1.3); ctx.stroke();
+    ctx.strokeStyle = "rgba(13, 148, 136, 0.8)"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(rx - 108, ry); ctx.lineTo(rx - 32, ry);
+    ctx.moveTo(rx + 32, ry); ctx.lineTo(rx + 108, ry);
+    ctx.moveTo(rx, ry - 108); ctx.lineTo(rx, ry - 32);
+    ctx.moveTo(rx, ry + 32); ctx.lineTo(rx, ry + 108);
+    ctx.stroke();
+    V6.drawGlowDot(ctx, rx, ry, 8, "rgba(0, 113, 227, 1)", 24);
+
+    const bullets = [
+      ["屈光系统", "近视 · 远视 · 散光精准定度"],
+      ["光学参数", "瞳距 PD · 瞳高 PH 实测"],
+      ["双眼视功能", "眼位 · 调节 · 融像协同评估"]
+    ];
+    bullets.forEach(([k, v], idx) => {
+      const yy = 1068 + idx * 82;
+      V6.drawCheck(ctx, 412, yy, 15, "#059669");
+      ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+      ctx.fillText(k, 444, yy - 2);
+      ctx.font = '600 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+      ctx.fillText(v, 444, yy + 28);
+    });
+    ctx.restore();
+
+  } else {
+    // Beat 2 & 3: 30-Minute Precision Clinical Chronometer + 5 Evaluation Modules + Trial Walk
+    const isTrial = beat === "trial_walk";
+    const dialCX = 540, dialCY = 698, dialR = 178;
+    const minProg = isTrial ? 1.0 : V6.easeInOutCubic(p / 0.72);
+    const minutes = Math.round(V6.lerp(0, 30, minProg));
+
+    // Precision Apple Watch-like Chronograph Dial
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.08)"; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+    ctx.beginPath(); ctx.arc(dialCX, dialCY, dialR + 22, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    // Tick marks (60 ticks)
+    for (let i = 0; i < 60; i++) {
+      const a = -Math.PI / 2 + (i / 60) * Math.PI * 2;
+      const major = i % 5 === 0;
+      const r0 = dialR - (major ? 16 : 8);
+      const r1 = dialR;
+      ctx.strokeStyle = major ? "rgba(15, 23, 42, 0.35)" : "rgba(15, 23, 42, 0.14)";
+      ctx.lineWidth = major ? 2.5 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(dialCX + Math.cos(a) * r0, dialCY + Math.sin(a) * r0);
+      ctx.lineTo(dialCX + Math.cos(a) * r1, dialCY + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+
+    // Active sweeping arc (0 to 30 min = 180 deg, highlighted cleanly up to full ring)
+    ctx.strokeStyle = isTrial ? "#059669" : "#0071E3";
+    ctx.lineWidth = 10;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(dialCX, dialCY, dialR - 28, -Math.PI / 2, -Math.PI / 2 + minProg * Math.PI * 2);
+    ctx.stroke();
+
+    // Inner numeric readout
+    ctx.textAlign = "center";
+    ctx.font = '800 20px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = "#64748B";
+    ctx.fillText(isTrial ? "实景试戴确认" : "专业医学验光耗时", dialCX, dialCY - 44);
+    ctx.font = '900 72px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = "#0F172A";
+    ctx.fillText(isTrial ? "10~15" : `≥ ${minutes}`, dialCX, dialCY + 24);
+    ctx.font = '800 24px "Noto Sans CJK SC", sans-serif';
+    ctx.fillStyle = isTrial ? "#059669" : "#0071E3";
+    ctx.fillText("分钟 · MIN", dialCX, dialCY + 66);
+    ctx.restore();
+
+    // 5-Item Evaluation Grid below Dial
+    const items = [
+      { k: "01 屈光度数", v: "近视 · 远视 · 散光", at: 0.08 },
+      { k: "02 瞳距与瞳高", v: "毫米级光心定位", at: 0.24 },
+      { k: "03 眼位检查", v: "排查隐斜与偏位", at: 0.40 },
+      { k: "04 双眼融合功能", v: "调节与集合协调力", at: 0.56 },
+      { k: "05 室内外试戴 10~15min", v: "看远看近走动确认清晰舒适 → 出具最终处方", at: 0.72, full: true }
+    ];
+
+    items.forEach((it, idx) => {
+      const done = isTrial ? true : p >= it.at;
+      const active = isTrial ? idx === 4 : (p >= it.at && p < it.at + 0.20);
+      const enter = isTrial ? 1 : V6.easeOutCubic((p - it.at + 0.06) / 0.16);
+      const w = it.full ? 896 : 436;
+      const x = it.full ? 92 : (idx % 2 === 0 ? 92 : 552);
+      const y = it.full ? 1236 : (956 + Math.floor(idx / 2) * 136);
+      const h = it.full ? 126 : 114;
+
+      V6.drawGlassCard(ctx, x, y, w, h, 22, {
+        alpha: Math.max(0.28, enter),
+        fill: active ? "rgba(255, 255, 255, 0.96)" : "rgba(255, 255, 255, 0.80)",
+        border: active ? (isTrial ? "rgba(5, 150, 105, 0.52)" : "rgba(0, 113, 227, 0.45)") : "rgba(255,255,255,0.9)"
+      });
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.32, enter);
+      if (done) V6.drawCheck(ctx, x + 36, y + h / 2, 16, active && isTrial ? "#059669" : "#0071E3");
+      ctx.font = '900 25px "Noto Sans CJK SC", sans-serif';
+      ctx.fillStyle = "#0F172A";
+      ctx.fillText(it.k, x + 68, y + (it.full ? 52 : 48));
+      ctx.font = '600 20px "Noto Sans CJK SC", sans-serif';
+      ctx.fillStyle = "#475569";
+      ctx.fillText(it.v, x + 68, y + (it.full ? 88 : 82));
+
+      // On trial beat, animate a smooth far<->near depth slider inside card 05
+      if (isTrial && it.full) {
+        const bx = 668, by = 1280, bw = 282;
+        ctx.fillStyle = "rgba(5, 150, 105, 0.12)";
+        V6.roundRectPath(ctx, bx, by, bw, 38, 19); ctx.fill();
+        const knob = (Math.sin(t * 2.8) * 0.5 + 0.5);
+        const kx = V6.lerp(bx + 22, bx + bw - 22, knob);
+        ctx.fillStyle = "#059669";
+        ctx.beginPath(); ctx.arc(kx, by + 19, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '800 17px "Noto Sans CJK SC", sans-serif';
+        ctx.fillStyle = "#065F46";
+        ctx.fillText("看近", bx + 12, by - 10);
+        ctx.textAlign = "right";
+        ctx.fillText("看远 · 室外", bx + bw - 6, by - 10);
+      }
+      ctx.restore();
+    });
+  }
+}
+
+/* ---------- S03 FULL CORRECTION: Dual Parametric 2D Eyeballs (500° vs 350°) ---------- */
+function drawFullCorrection(state) {
+  const t = state.t, p = state.segProg;
+  const strain = V6.smoothstep(0.18, 0.52, p);
+
+  // Upper Chamber: Full Correction (500° -> 500°)
+  V6.drawGlassCard(ctx, 92, 464, 896, 422, 28, { accentTop: "#059669" });
+  ctx.save();
+  V6.drawCheck(ctx, 138, 514, 16, "#059669");
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("足矫示范 · 500° 配 500°", 168, 524);
+  ctx.font = '700 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#059669";
+  ctx.textAlign = "right";
+  ctx.fillText("睫状肌放松 · 焦点稳落视网膜", 944, 524);
+  ctx.restore();
+
+  const a1 = V6.drawParametricEye(ctx, {
+    cx: 560, cy: 704, radius: 136, t,
+    axialStretch: 0.16,
+    ciliaryStrain: 0.04,
+    lensAccom: 0.08,
+    frontLens: "concave",
+    frontLensSlide: 1.0,
+    correctionFactor: 1.0
+  });
+  V6.drawSpatialCallout(ctx, a1.fovea[0], a1.fovea[1], a1.fovea[0] + 64, a1.fovea[1] - 66,
+    "精准锁焦", "无需额外用力", { color: "#059669", align: "left", titleSize: 22, subSize: 18 });
+
+  // Lower Chamber: Under-Correction Trap (500° -> only 350°)
+  V6.drawGlassCard(ctx, 92, 924, 896, 472, 28, { accentTop: "#E11D48" });
+  ctx.save();
+  V6.drawCross(ctx, 138, 974, 16, "#E11D48");
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("欠矫误区 · 500° 只配 350°", 168, 984);
+  ctx.font = '800 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#E11D48";
+  ctx.textAlign = "right";
+  ctx.fillText("被迫过度调节 · 每年多涨几十度！", 944, 984);
+  ctx.restore();
+
+  const a2 = V6.drawParametricEye(ctx, {
+    cx: 560, cy: 1170, radius: 136, t,
+    axialStretch: 0.16 + strain * 0.06,
+    ciliaryStrain: 0.2 + strain * 0.78,
+    lensAccom: 0.15 + strain * 0.78,
+    scleralThin: strain * 0.7,
+    frontLens: "concave",
+    frontLensSlide: 1.0,
+    correctionFactor: 0.42
+  });
+  V6.drawSpatialCallout(ctx, a2.ciliaryTop[0], a2.ciliaryTop[1], a2.ciliaryTop[0] - 58, a2.ciliaryTop[1] - 46,
+    "过度调节痉挛", "晶状体被迫变厚", { color: "#E11D48", align: "right", titleSize: 21, subSize: 17 });
+
+  // Surge Meter inside lower chamber bottom
+  const barX = 140, barY = 1344, barW = 796;
+  ctx.save();
+  ctx.fillStyle = "rgba(225, 29, 72, 0.10)";
+  V6.roundRectPath(ctx, barX, barY, barW, 24, 12); ctx.fill();
+  const fillW = barW * V6.lerp(0.25, 0.88, strain);
+  const g = ctx.createLinearGradient(barX, 0, barX + fillW, 0);
+  g.addColorStop(0, "#FB7185"); g.addColorStop(1, "#E11D48");
+  ctx.fillStyle = g;
+  V6.roundRectPath(ctx, barX, barY, fillW, 24, 12); ctx.fill();
+  ctx.font = '800 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+  ctx.fillText("眼轴增长风险", barX, barY - 10);
+  ctx.textAlign = "right";
+  ctx.fillText(`+${Math.round(V6.lerp(25, 75, strain))}° / 年`, barX + barW, barY - 10);
+  ctx.restore();
+}
+
+/* ---------- S04 FRAME FIT: Ergonomic Head Scan Silhouette + Slip-Down Physics ---------- */
+function drawFrameFit(state) {
+  const t = state.t, p = state.segProg;
+  const isGood = state.beat === "frame_good";
+  const cx = 540, cy = 858;
+
+  // Minimalist architectural Apple Face-ID Child Head Sculpture Contour
+  ctx.save();
+  const headG = ctx.createRadialGradient(cx, cy - 40, 40, cx, cy, 290);
+  headG.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+  headG.addColorStop(0.75, "rgba(241, 245, 249, 0.92)");
+  headG.addColorStop(1, "rgba(226, 232, 240, 0.72)");
+  ctx.fillStyle = headG;
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+  ctx.lineWidth = 2.4;
+
+  // Clean oval child face silhouette
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 224, 272, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Ears left & right
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(cx + s * 228, cy + 10, 24, 52, s * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Subtle architectural Face-ID measurement grid arcs
+  ctx.strokeStyle = "rgba(0, 113, 227, 0.08)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 260); ctx.lineTo(cx, cy + 260);
+  ctx.moveTo(cx - 210, cy - 26); ctx.lineTo(cx + 210, cy - 26);
+  ctx.stroke();
+
+  // Eyebrows (clean minimalist arcs at Y = cy - 92)
+  const browY = cy - 92;
+  const cheekY = cy + 68;
+  const pupilY = cy - 26;
+  ctx.strokeStyle = "#475569"; ctx.lineWidth = 5.5; ctx.lineCap = "round";
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(cx + s * 46, browY + 4);
+    ctx.quadraticCurveTo(cx + s * 98, browY - 12, cx + s * 146, browY + 4);
+    ctx.stroke();
+  }
+
+  // Eyes & Fixed Pupil Crosshairs (at Y = pupilY)
+  for (const s of [-1, 1]) {
+    const ex = cx + s * 98;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#64748B"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(ex, pupilY, 34, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#1E293B";
+    ctx.beginPath(); ctx.arc(ex, pupilY, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(ex - 4, pupilY - 4, 3.5, 0, Math.PI * 2); ctx.fill();
+
+    // True pupil center reticle
+    ctx.strokeStyle = isGood ? "#059669" : "#0071E3";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ex - 22, pupilY); ctx.lineTo(ex + 22, pupilY);
+    ctx.moveTo(ex, pupilY - 22); ctx.lineTo(ex, pupilY + 22);
+    ctx.stroke();
+  }
+
+  // Minimalist nose & gentle smile
+  ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 10); ctx.lineTo(cx - 8, cy + 56); ctx.lineTo(cx + 10, cy + 58);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy + 128, 36, 0.2 * Math.PI, 0.8 * Math.PI);
+  ctx.stroke();
+  ctx.restore();
+
+  if (!isGood) {
+    // BAD OVERSIZED HEAVY FRAME: Temple pressure spots + REAL PHYSICAL SLIP-DOWN!
+    const slip = V6.easeInOutCubic(V6.smoothstep(0.28, 0.72, p)) * 54;
+    const frameY = pupilY + slip;
+
+    // Temple pressure red heat glow
+    const press = V6.smoothstep(0.10, 0.35, p);
+    for (const s of [-1, 1]) {
+      const px = cx + s * 220, py = cy - 30;
+      const pg = ctx.createRadialGradient(px, py, 4, px, py, 54);
+      pg.addColorStop(0, `rgba(225, 29, 72, ${(0.62 * press).toFixed(2)})`);
+      pg.addColorStop(1, "rgba(225, 29, 72, 0)");
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(px, py, 54, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const gPos = V6.drawEyeglassesFront(ctx, cx, frameY, 1.38, {
+      frameColor: "#9F1239",
+      frameWidth: 14,
+      oversize: 1.24,
+      t
+    });
+
+    // Optical center crosshair inside slipped lenses (visibly BELOW pupils!)
+    for (const [lx, ly] of [gPos.leftCenter, gPos.rightCenter]) {
+      ctx.save();
+      ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(lx - 14, ly); ctx.lineTo(lx + 14, ly);
+      ctx.moveTo(lx, ly - 14); ctx.lineTo(lx, ly + 14);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Spatial callouts (strictly within 92..988 safe zone)
+    V6.drawSpatialCallout(ctx, cx - 220, cy - 30, 290, 598,
+      "镜腿压太阳穴", "过宽过重易头痛", { color: "#E11D48", align: "right", arm: 16, alpha: press, titleSize: 22, subSize: 18 });
+
+    if (slip > 12) {
+      const aSlip = V6.clamp01((slip - 12) / 28);
+      V6.drawSpatialCallout(ctx, gPos.rightCenter[0], gPos.rightCenter[1], 770, 1020,
+        `下滑偏离 ${(slip / 12).toFixed(1)}mm`, "光心错位失效", { color: "#E11D48", align: "left", arm: 16, alpha: aSlip, titleSize: 22, subSize: 18 });
+    }
+
+    // Bottom warning summary strip
+    V6.drawGlassCard(ctx, 92, 1218, 896, 126, 22, { accentTop: "#E11D48" });
+    ctx.save();
+    V6.drawCross(ctx, 146, 1282, 18, "#E11D48");
+    ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("网红大框 / 过重框 = 压太阳穴 + 下滑偏心 + 视疲劳", 182, 1272);
+    ctx.font = '600 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText("功能镜片一旦滑落，周边防控区根本对不上孩子眼球", 182, 1308);
+    ctx.restore();
+  } else {
+    // GOOD FIT: TR90 Lightweight Sport Frame + 3 Snap-Locked Alignment Guides
+    const gPos = V6.drawEyeglassesFront(ctx, cx, pupilY, 1.24, {
+      frameColor: "#0D9488",
+      frameWidth: 10,
+      oversize: 0.98,
+      showDefocus: true,
+      defocusOn: true,
+      t
+    });
+
+    // 3 Crisp Horizontal / Ear Ergonomic Guide Lines
+    const c1 = V6.easeOutCubic(p / 0.25);
+    const c2 = V6.easeOutCubic((p - 0.18) / 0.25);
+    const c3 = V6.easeOutCubic((p - 0.36) / 0.25);
+
+    ctx.save();
+    ctx.setLineDash([7, 6]); ctx.lineWidth = 2;
+    // Line 1: Top rim below eyebrows
+    ctx.globalAlpha = c1; ctx.strokeStyle = "#059669";
+    ctx.beginPath(); ctx.moveTo(150, browY + 8); ctx.lineTo(930, browY + 8); ctx.stroke();
+    // Line 2: Bottom rim above cheeks
+    ctx.globalAlpha = c2; ctx.strokeStyle = "#0071E3";
+    ctx.beginPath(); ctx.moveTo(150, cheekY + 12); ctx.lineTo(930, cheekY + 12); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    V6.drawSpatialCallout(ctx, cx + 120, gPos.topY, 774, 616,
+      "上沿不遮眉", "视野开阔无压迫", { color: "#059669", align: "left", arm: 16, alpha: c1, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, cx - 120, gPos.botY, 296, 1022,
+      "下沿不压颊", "笑起不顶镜框", { color: "#0071E3", align: "right", arm: 16, alpha: c2, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, cx + 228, cy + 10, 782, 868,
+      "腿贴耳根稳", "防滑不移位", { color: "#0D9488", align: "left", arm: 16, alpha: c3, titleSize: 22, subSize: 18 });
+
+    // Material recommendation badges
+    const mats = [
+      ["TR90 轻韧镜架", "超轻高弹性 · 久戴不压鼻"],
+      ["硅胶防滑套 / 运动款", "活泼好动孩子 · 稳锁光学中心"]
+    ];
+    mats.forEach(([k, v], i) => {
+      const mx = 92 + i * 458;
+      V6.drawGlassCard(ctx, mx, 1218, 438, 134, 22, { accentTop: "#059669" });
+      V6.drawCheck(ctx, mx + 36, 1285, 16, "#059669");
+      ctx.save();
+      ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+      ctx.fillText(k, mx + 68, 1272);
+      ctx.font = '600 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+      ctx.fillText(v, mx + 68, 1308);
+      ctx.restore();
+    });
+  }
+}
+
+/* ---------- S05 LENS TECH: Functional Microstructure + Refractive Index Caliper ---------- */
+function drawLensTech(state) {
+  const t = state.t, p = state.segProg;
+  if (state.beat === "lens_optics") {
+    // Dual Optical Tech Showcase (Defocus vs Contrast-Reducing DOT)
+    const a1 = V6.drawParametricEye(ctx, {
+      cx: 565, cy: 690, radius: 138, t,
+      axialStretch: 0.14,
+      frontLens: "defocus",
+      frontLensSlide: V6.clamp01(p / 0.25),
+      defocusActive: true
+    });
+    V6.drawSpatialCallout(ctx, a1.frontLens[0], a1.frontLens[1] - 58, 286, 526,
+      "微透镜离焦", "周边焦点前移", { color: "#0D9488", align: "right", arm: 16, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, a1.fovea[0], a1.fovea[1], 796, 608,
+      "中心清晰矫正", "看远同样锐利", { color: "#0071E3", align: "left", arm: 16, titleSize: 22, subSize: 18 });
+
+    // Side-by-side clean lens microstructure cards below
+    const c1 = V6.easeOutCubic((p - 0.20) / 0.24);
+    const c2 = V6.easeOutCubic((p - 0.40) / 0.24);
+    const specs = [
+      { x: 92, a: c1, title: "离焦防控镜片", tag: "周边离焦信号", desc: "数以百计微透镜在周边视网膜前形成保护性光盾", col: "#0D9488", kind: "defocus" },
+      { x: 552, a: c2, title: "降对比度镜片", tag: "柔和对比信号", desc: "微扩散点阵柔化高对比视觉刺激，延缓眼轴拉长", col: "#0071E3", kind: "dot" }
+    ];
+    for (const sp of specs) {
+      V6.drawGlassCard(ctx, sp.x, 944, 436, 412, 26, { alpha: sp.a, accentTop: sp.col });
+      ctx.save();
+      ctx.globalAlpha = sp.a;
+      // Macro lens disk graphic
+      const lx = sp.x + 218, ly = 1094, lr = 84;
+      const lg = ctx.createRadialGradient(lx - 22, ly - 22, 8, lx, ly, lr);
+      lg.addColorStop(0, "#FFFFFF");
+      lg.addColorStop(0.65, sp.kind === "defocus" ? "rgba(204, 251, 241, 0.78)" : "rgba(224, 242, 254, 0.78)");
+      lg.addColorStop(1, "rgba(186, 230, 253, 0.92)");
+      ctx.fillStyle = lg;
+      ctx.strokeStyle = sp.col; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      if (sp.kind === "defocus") {
+        for (const r of [34, 52, 68]) {
+          const n = Math.round(r * 0.42);
+          for (let i = 0; i < n; i++) {
+            const ang = (i / n) * Math.PI * 2 + t * 0.3;
+            ctx.fillStyle = "rgba(13, 148, 136, 0.72)";
+            ctx.beginPath(); ctx.arc(lx + Math.cos(ang) * r, ly + Math.sin(ang) * r, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else {
+        for (let k = 0; k < 72; k++) {
+          const ang = k * 2.39996 + t * 0.1;
+          const r = 24 + Math.sqrt(k / 72) * 52;
+          ctx.fillStyle = "rgba(0, 113, 227, 0.45)";
+          ctx.beginPath(); ctx.arc(lx + Math.cos(ang) * r, ly + Math.sin(ang) * r, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.textAlign = "center";
+      ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+      ctx.fillText(sp.title, lx, 1228);
+      ctx.font = '800 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = sp.col;
+      ctx.fillText(sp.tag, lx, 1264);
+      ctx.font = '600 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+      ctx.fillText(sp.desc.slice(0, 16), lx, 1302);
+      ctx.fillText(sp.desc.slice(16), lx, 1330);
+      ctx.restore();
+    }
+  } else {
+    // Beat 2: Precision Metallic Vernier Caliper for Refractive Index (1.56 / 1.60 / 1.67 / 1.74)
+    const rows = [
+      { idx: "1.56", range: "0 ~ 300°", thick: 5.2, abbe: 40, rec: "低度优选 · 透光高性价比", ok: true },
+      { idx: "1.60", range: "200 ~ 500°", thick: 4.3, abbe: 41, rec: "儿童最常用 · 韧性薄厚平衡", ok: true },
+      { idx: "1.67", range: "500 ~ 800°", thick: 3.6, abbe: 32, rec: "中高度适配 · 轻薄减重", ok: true },
+      { idx: "1.74", range: "800° 以上", thick: 3.1, abbe: 33, rec: "低度数盲选 = 色散偏高 + 溢价", ok: false }
+    ];
+
+    // Top Precision Caliper Visual Header
+    V6.drawGlassCard(ctx, 92, 466, 896, 178, 24, { accentTop: "#0071E3" });
+    ctx.save();
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0071E3";
+    ctx.fillText("镜片折射率 · 厚度与清晰度平衡仪", 136, 514);
+
+    // Millimeter caliper ruler bar
+    const rx0 = 136, rx1 = 944, ry = 576;
+    ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(rx0, ry); ctx.lineTo(rx1, ry); ctx.stroke();
+    for (let i = 0; i <= 40; i++) {
+      const x = V6.lerp(rx0, rx1, i / 40);
+      const h = i % 5 === 0 ? 18 : 10;
+      ctx.beginPath(); ctx.moveTo(x, ry - h); ctx.lineTo(x, ry); ctx.stroke();
+    }
+    const scanX = V6.lerp(rx0 + 60, rx1 - 120, V6.easeInOutCubic((Math.sin(t * 1.6) * 0.5 + 0.5)));
+    ctx.fillStyle = "rgba(0, 113, 227, 0.16)";
+    V6.roundRectPath(ctx, scanX - 38, ry - 32, 76, 44, 10); ctx.fill();
+    ctx.strokeStyle = "#0071E3"; ctx.lineWidth = 2.5;
+    V6.roundRectPath(ctx, scanX - 38, ry - 32, 76, 44, 10); ctx.stroke();
+    ctx.font = '700 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText("原则：按实际度数匹配，不盲目堆高折射率", 136, 622);
+    ctx.restore();
+
+    // 4 Clean Refractive Index Comparison Rows
+    rows.forEach((r, i) => {
+      const enter = V6.easeOutCubic((p - i * 0.14) / 0.22);
+      const y = 678 + i * 176;
+      V6.drawGlassCard(ctx, 92, y, 896, 152, 22, {
+        alpha: enter,
+        fill: r.ok ? "rgba(255, 255, 255, 0.90)" : "rgba(255, 241, 242, 0.88)",
+        border: r.ok ? "rgba(255,255,255,0.96)" : "rgba(225, 29, 72, 0.28)"
+      });
+      ctx.save();
+      ctx.globalAlpha = enter;
+      // Visual lens edge cross-section profile
+      const lx = 178, ly = y + 76, eh = 96;
+      const edgeW = r.thick * 5.2;
+      ctx.fillStyle = r.ok ? "rgba(224, 242, 254, 0.92)" : "rgba(254, 226, 226, 0.92)";
+      ctx.strokeStyle = r.ok ? "#0284C7" : "#E11D48"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(lx - edgeW / 2, ly - eh / 2);
+      ctx.lineTo(lx + edgeW / 2, ly - eh / 2);
+      ctx.quadraticCurveTo(lx + 4, ly, lx + edgeW / 2, ly + eh / 2);
+      ctx.lineTo(lx - edgeW / 2, ly + eh / 2);
+      ctx.quadraticCurveTo(lx - 4, ly, lx - edgeW / 2, ly - eh / 2);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Index Big Number
+      ctx.font = '900 44px "Noto Sans CJK SC", sans-serif';
+      ctx.fillStyle = r.ok ? "#0F172A" : "#BE123C";
+      ctx.fillText(r.idx, 248, y + 70);
+      ctx.font = '700 20px "Noto Sans CJK SC", sans-serif';
+      ctx.fillStyle = "#64748B";
+      ctx.fillText(`建议 ${r.range}`, 248, y + 108);
+
+      // Right recommendation text + clarity pill
+      ctx.font = '800 24px "Noto Sans CJK SC", sans-serif';
+      ctx.fillStyle = r.ok ? "#0F172A" : "#BE123C";
+      ctx.fillText(r.rec, 444, y + 66);
+      ctx.font = '700 19px "Noto Sans CJK SC", sans-serif';
+      ctx.fillStyle = r.ok ? "#059669" : "#E11D48";
+      ctx.fillText(`阿贝数清晰度 ≈ ${r.abbe} · 边缘相对厚度 ${r.thick}mm`, 444, y + 106);
+
+      if (r.ok) V6.drawCheck(ctx, 944, y + 76, 17, "#059669");
+      else V6.drawCross(ctx, 944, y + 76, 17, "#E11D48");
+      ctx.restore();
+    });
+  }
+}
+
+/* ---------- S06 PROCESSING: Real Frame Pupil-Dot Calibration & 2mm Prism Shift ---------- */
+function drawProcessing(state) {
+  const t = state.t, p = state.segProg;
+  const isErr = state.beat === "prism_error";
+  const cx = 540, cy = 770;
+  const errShift = isErr ? V6.easeInOutCubic(p / 0.45) * 44 : 0;
+
+  // Precision Eyeglasses Stage
+  const gPos = V6.drawEyeglassesFront(ctx, cx + errShift, cy, 1.88, {
+    frameColor: isErr ? "#BE123C" : "#0F172A",
+    frameWidth: 11,
+    showDefocus: true,
+    defocusOn: !isErr,
+    t
+  });
+
+  // True Fixed Pupil Targets (stay at cx ± 174!)
+  const pLeft = [cx - 166, cy];
+  const pRight = [cx + 166, cy];
+
+  ctx.save();
+  for (const [px, py] of [pLeft, pRight]) {
+    // True eye pupil iris
+    ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+    ctx.beginPath(); ctx.arc(px, py, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0F172A";
+    ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.fill();
+    // Glowing dot-pupil crosshair
+    ctx.strokeStyle = isErr ? "#0071E3" : "#059669";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(px - 36, py); ctx.lineTo(px + 36, py);
+    ctx.moveTo(px, py - 36); ctx.lineTo(px, py + 36);
+    ctx.stroke();
+    V6.drawGlowDot(ctx, px, py, 6, isErr ? "rgba(0,113,227,1)" : "rgba(5,150,105,1)", 18);
+  }
+
+  // Lens Optical Center Crosshair (separates visibly on error beat!)
+  if (isErr && errShift > 4) {
+    for (const [lx, ly] of [gPos.leftCenter, gPos.rightCenter]) {
+      ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(lx - 22, ly); ctx.lineTo(lx + 22, ly);
+      ctx.moveTo(lx, ly - 22); ctx.lineTo(lx, ly + 22);
+      ctx.stroke();
+      V6.drawGlowDot(ctx, lx, ly, 6, "rgba(225,29,72,1)", 18);
+    }
+  }
+
+  // Horizontal PD Ruler (Pupillary Distance)
+  const pdY = cy - 158;
+  ctx.strokeStyle = isErr ? "#E11D48" : "#0071E3";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(pLeft[0], pdY); ctx.lineTo(pRight[0], pdY);
+  ctx.moveTo(pLeft[0], pdY - 12); ctx.lineTo(pLeft[0], cy - 42);
+  ctx.moveTo(pRight[0], pdY - 12); ctx.lineTo(pRight[0], cy - 42);
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.font = '900 24px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = isErr ? "#E11D48" : "#0071E3";
+  ctx.fillText(isErr ? "光心偏移 +2.5 mm · 产生棱镜效应！" : "PD 实框点瞳 · 瞳距精准锁定", cx, pdY - 18);
+
+  // Vertical PH Ruler (Pupillary Height) on right lens
+  const phX = pRight[0] + 186;
+  ctx.strokeStyle = "#0D9488"; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(phX, cy); ctx.lineTo(phX, gPos.botY);
+  ctx.moveTo(pRight[0] + 44, cy); ctx.lineTo(phX + 10, cy);
+  ctx.moveTo(pRight[0] + 44, gPos.botY); ctx.lineTo(phX + 10, gPos.botY);
+  ctx.stroke();
+  ctx.textAlign = "left";
+  ctx.font = '800 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0D9488";
+  ctx.fillText("PH 瞳高", phX + 14, (cy + gPos.botY) / 2 + 6);
+  ctx.restore();
+
+  // Lower Live Visual Acuity Simulation Card (Stable Crisp vs Prismatic Dizzy Warp)
+  V6.drawGlassCard(ctx, 92, 1020, 896, 336, 26, { accentTop: isErr ? "#E11D48" : "#059669" });
+  ctx.save();
+  ctx.font = '800 23px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = isErr ? "#E11D48" : "#059669";
+  ctx.fillText(isErr ? "加工参数偏差体验 · 视觉晃动眩晕" : "光学中心 1:1 对应 · 清晰稳定无畸变", 136, 1074);
+
+  const chartY = 1210;
+  const dirs = [0, 2, 1, 3, 0];
+  for (let i = 0; i < 5; i++) {
+    const ex = 236 + i * 152;
+    const sz = 78 - i * 8;
+    const swayX = isErr ? Math.sin(t * 6.5 + i) * 14 * (errShift / 44) : 0;
+    const swayY = isErr ? Math.cos(t * 5.2 + i) * 9 * (errShift / 44) : 0;
+    V6.drawOptotypeE(ctx, ex + swayX, chartY + swayY, sz, dirs[i], "#0F172A");
+    if (isErr && errShift > 10) {
+      ctx.save();
+      ctx.globalAlpha = 0.36;
+      V6.drawOptotypeE(ctx, ex + swayX + 16, chartY + swayY - 6, sz, dirs[i], "#E11D48");
+      V6.drawOptotypeE(ctx, ex + swayX - 16, chartY + swayY + 6, sz, dirs[i], "#0284C7");
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+/* ==================== MAIN DETERMINISTIC RENDER LOOP ==================== */
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+
+  const stepMap = {
+    S01_INTRO: -1,
+    S02_OPTOMETRY: 0,
+    S03_FULL_CORR: 0,
+    S04_FRAME: 1,
+    S05_LENS: 2,
+    S06_PROCESS: 3,
+    S07_OUTRO: 4
+  };
+  const activeStep = stepMap[sc] != null ? stepMap[sc] : -1;
+  const warnIdx = (sc === "S03_FULL_CORR" || state.beat === "frame_bad" || state.beat === "prism_error") ? activeStep : -1;
+  V6.setPillNav(STEPS, activeStep, { warnIndex: warnIdx, doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("KAKA VISION LAB · 必看指南",
+      '孩子配眼镜不踩坑<br><span class="hl">4 个关键环节全拆解</span>',
+      "为什么花大价钱配镜，反而越戴越累、涨得更快？");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw-warn" });
+
+  } else if (sc === "S02_OPTOMETRY") {
+    const isTrial = state.beat === "trial_walk";
+    const isDial = state.beat === "thirty_min_check";
+    V6.setHeader("CHECKPOINT 01 · 医学验光",
+      isTrial ? '必须试戴 <span class="hl-ok">10~15 分钟</span><br>室内外看远看近确认'
+              : isDial ? '专业医学验光<br>至少需要 <span class="hl">30 分钟</span>评估'
+                       : '验光不是测度数<br>而是<span class="hl">全面视觉功能评估</span>',
+      isTrial ? "多场景走动确认舒适清晰，再定最终处方"
+              : isDial ? "查度数 + 瞳距瞳高 + 眼位 + 双眼协同融合"
+                       : "把配镜当买镜片 = 发烧不查病因乱买退烧药");
+    drawOptometry(state);
+    V6.updateChrome(state, { mode: "science", kwClass: isTrial ? "kw-ok" : "kw" });
+
+  } else if (sc === "S03_FULL_CORR") {
+    V6.setHeader("CHECKPOINT 01 · 核心铁律",
+      '孩子眼镜必须<span class="hl-warn">足矫</span><br>配低度数反而涨得更快！',
+      "500° 只配 350° → 被迫过度调节，每年可能多涨几十度", "warn");
+    drawFullCorrection(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+
+  } else if (sc === "S04_FRAME") {
+    const isGood = state.beat === "frame_good";
+    V6.setHeader("CHECKPOINT 02 · 镜框选择",
+      isGood ? '轻韧防滑 · <span class="hl-ok">三点黄金贴合</span>'
+             : '科学比好看重要<br>别选<span class="hl-warn">过大过重网红框</span>',
+      isGood ? "上不遮眉 · 下不压颊 · 腿贴耳根，优先 TR90 运动框"
+             : "镜腿压太阳穴 + 镜框下滑 = 光学中心偏离失效", isGood ? "ok" : "warn");
+    drawFrameFit(state);
+    V6.updateChrome(state, { mode: "science", kwClass: isGood ? "kw-ok" : "kw-warn" });
+
+  } else if (sc === "S05_LENS") {
+    const isIdx = state.beat === "refractive_index";
+    V6.setHeader("CHECKPOINT 03 · 镜片选择",
+      isIdx ? '折射率<span class="hl">薄厚适中</span>即可<br>不盲目追求过高折射率'
+            : '镜片选<span class="hl">光学功能</span><br>比盲追进口大牌更重要',
+      isIdx ? "按孩子实际度数匹配，兼顾阿贝数清晰度与轻薄度"
+            : "临床验证离焦 / 降对比度镜片，在周边视网膜形成延缓信号");
+    drawLensTech(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw" });
+
+  } else if (sc === "S06_PROCESS") {
+    const isErr = state.beat === "prism_error";
+    V6.setHeader("CHECKPOINT 04 · 加工参数",
+      isErr ? '参数不准 = <span class="hl-warn">好镜片白费</span><br>还可能引发头晕视疲劳'
+            : '差之毫厘，谬以千里<br>必须在实框上<span class="hl-ok">精准点瞳</span>',
+      isErr ? "光心偏离几毫米即可产生棱镜干扰，彻底破坏防控效果"
+            : "测准实际镜框上的瞳距 PD 与瞳高 PH，1:1 对应瞳孔", isErr ? "warn" : "ok");
+    drawProcessing(state);
+    V6.updateChrome(state, { mode: "science", kwClass: isErr ? "kw-warn" : "kw-ok" });
+
+  } else if (sc === "S07_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

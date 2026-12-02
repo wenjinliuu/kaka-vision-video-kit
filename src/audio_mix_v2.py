@@ -188,6 +188,82 @@ def build_editorial_mix(vo_wav, sr, timeline):
         ) * env * 0.11
         _add_at(sfx, i0, w)
 
+    def sfx_focus_click(t_s):
+        """Crisp Leica/Zeiss optical shutter & aperture micro-click (v6 lab)."""
+        i0 = int(t_s * sr)
+        n = int(sr * 0.085)
+        t = np.arange(n, dtype=np.float32) / sr
+        noise = _bandpass(rng.standard_normal(n).astype(np.float32), sr, 1800.0, 5600.0, order=2)
+        click = noise * np.exp(-t * 95.0) * 0.14
+        ring = (np.sin(2 * np.pi * 1760.0 * t) * 0.5 + np.sin(2 * np.pi * 2637.0 * t) * 0.25) * np.exp(-t * 42.0) * 0.042
+        _add_at(sfx, i0, click + ring)
+
+    def sfx_glass_chime(t_s):
+        """Pure crystal optical glass bell harmonic (v6 lab)."""
+        for off, freq, amp in [(0.0, 1046.50, 0.046), (0.075, 1567.98, 0.038), (0.14, 2093.00, 0.024)]:
+            i0 = int((t_s + off) * sr)
+            n = int(sr * 0.55)
+            t = np.arange(n, dtype=np.float32) / sr
+            env = (1.0 - np.exp(-t * 280.0)) * np.exp(-t * 6.5)
+            w = (np.sin(2 * np.pi * freq * t) + 0.18 * np.sin(2 * np.pi * freq * 2.0 * t) * np.exp(-t * 14.0)) * env * amp
+            _add_at(sfx, i0, w)
+
+    def sfx_scan_sweep(t_s):
+        """Smooth ascending precision optical laser scan shimmer (v6 lab)."""
+        i0 = int(t_s * sr)
+        n = int(sr * 0.34)
+        t = np.arange(n, dtype=np.float32) / sr
+        f = np.linspace(520.0, 1480.0, n)
+        phase = 2 * np.pi * np.cumsum(f) / sr
+        env = np.sin(np.pi * t / 0.34) ** 1.3
+        tone = np.sin(phase) * env * 0.040
+        air = _bandpass(rng.standard_normal(n).astype(np.float32), sr, 1200.0, 4200.0, order=2) * env * 0.032
+        _add_at(sfx, i0, tone + air)
+
+    def sfx_pulse_warn(t_s):
+        """Restrained medical heartbeat double-thump warning (v6 lab)."""
+        for off, f0, amp in [(0.0, 118.0, 0.125), (0.13, 98.0, 0.105)]:
+            i0 = int((t_s + off) * sr)
+            n = int(sr * 0.16)
+            t = np.arange(n, dtype=np.float32) / sr
+            freq = np.linspace(f0, 52.0, n)
+            w = np.sin(2 * np.pi * freq * t) * np.exp(-t * 18.0) * amp
+            tick = np.sin(2 * np.pi * 620.0 * t) * np.exp(-t * 65.0) * 0.025
+            _add_at(sfx, i0, w + tick)
+
+    def sfx_snap_lock(t_s):
+        """Satisfying magnetic optical focus-lock detent (v6 lab)."""
+        i0 = int(t_s * sr)
+        n = int(sr * 0.18)
+        t = np.arange(n, dtype=np.float32) / sr
+        detent = np.sin(2 * np.pi * np.linspace(380.0, 880.0, n) * t) * np.exp(-t * 36.0) * 0.068
+        lock_tone = np.sin(2 * np.pi * 1318.51 * t) * (1.0 - np.exp(-t * 220.0)) * np.exp(-t * 14.0) * 0.048
+        _add_at(sfx, i0, detent + lock_tone)
+
+    def sfx_soft_whoosh(t_s):
+        """Airy velvet lens slide transition (v6 lab)."""
+        i0 = int(max(0.0, t_s - 0.06) * sr)
+        n = int(sr * 0.24)
+        t = np.arange(n, dtype=np.float32) / sr
+        noise = _bandpass(rng.standard_normal(n).astype(np.float32), sr, 320.0, 1900.0, order=2)
+        env = np.sin(np.pi * t / 0.24) ** 1.8
+        _add_at(sfx, i0, noise * env * 0.055)
+
+    def sfx_power_down(t_s):
+        """Smooth descending neural attenuation glide (v6 lab)."""
+        i0 = int(t_s * sr)
+        n = int(sr * 0.42)
+        t = np.arange(n, dtype=np.float32) / sr
+        f = np.linspace(540.0, 165.0, n)
+        phase = 2 * np.pi * np.cumsum(f) / sr
+        env = (1.0 - np.exp(-t * 30.0)) * np.exp(-t * 5.2)
+        _add_at(sfx, i0, np.sin(phase) * env * 0.068)
+
+    def sfx_power_up(t_s):
+        """Crisp ascending optical focus bloom chord (v6 lab)."""
+        for off, freq in [(0.0, 523.25), (0.055, 659.25), (0.11, 783.99), (0.165, 1046.50)]:
+            sfx_ping(t_s + off, freq, freq * 1.5, amp=0.042)
+
     chain_freqs = {
         "chain_1": 523.25,
         "chain_2": 587.33,
@@ -217,6 +293,22 @@ def build_editorial_mix(vo_wav, sr, timeline):
             sfx_shield(t_s)
         elif kind == "anchor":
             sfx_anchor(t_s)
+        elif kind == "focus_click":
+            sfx_focus_click(t_s)
+        elif kind == "glass_chime":
+            sfx_glass_chime(t_s)
+        elif kind == "scan_sweep":
+            sfx_scan_sweep(t_s)
+        elif kind == "pulse_warn":
+            sfx_pulse_warn(t_s)
+        elif kind == "snap_lock":
+            sfx_snap_lock(t_s)
+        elif kind == "soft_whoosh":
+            sfx_soft_whoosh(t_s)
+        elif kind == "power_down":
+            sfx_power_down(t_s)
+        elif kind == "power_up":
+            sfx_power_up(t_s)
         elif kind in chain_freqs:
             f = chain_freqs[kind]
             sfx_ping(t_s, f, f * 1.5, amp=0.068)

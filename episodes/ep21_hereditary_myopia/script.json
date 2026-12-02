@@ -1,0 +1,105 @@
+{
+  "prefix": "ep21",
+  "title": "遗传近视的孩子，怎么控制不涨度数？",
+  "episode_tag": "视光小课堂 · EP21",
+  "lead_in": 0.22,
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-XiaoyiNeural",
+    "rate": "+8%",
+    "pitch": "-4Hz"
+  },
+  "segments": [
+    {
+      "id": "e21_01_intro",
+      "scene": "S01_INTRO",
+      "beat": "hook",
+      "text": "父母近视的孩子，真的天生比普通孩子更容易近视、涨得更快。很多家长焦虑：我们两口子高度近视，孩子是不是一定会高度近视？",
+      "tts_text": "父母近视的孩子，真的天生比普通孩子更容易近视、涨得更快。很多家长焦虑：我们两口子高度近视，孩子是不是一定会高度近视？",
+      "subtitle": "父母都是高度近视，孩子是不是也一定会高度近视？",
+      "highlights": ["高度近视", "一定会"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_07",
+      "sfx": "focus_click"
+    },
+    {
+      "id": "e21_02_prob",
+      "scene": "S02_PROBABILITY",
+      "beat": "prob_not_fate",
+      "text": "答案是：遗传只决定概率，不决定结局！",
+      "tts_text": "答案是：遗传只决定概率，不决定结局！",
+      "subtitle": "记住这句话：遗传只决定概率，不决定结局！",
+      "highlights": ["只决定概率", "不决定结局"],
+      "rate": "+6%",
+      "post_pause": 0.28,
+      "pose": "kaka_04",
+      "sfx": "snap_lock"
+    },
+    {
+      "id": "e21_03_baseline",
+      "scene": "S03_BASELINE",
+      "beat": "innate_risk",
+      "text": "遗传近视的孩子，眼轴天生偏长、眼部调节偏弱，一旦近距离用眼超标，度数就会蹭蹭涨。",
+      "tts_text": "遗传近视的孩子，眼轴天生偏长、眼部调节偏弱，一旦近距离用眼超标，度数就会蹭蹭涨。",
+      "subtitle": "眼轴天生偏长 + 调节偏弱 → 近距离用眼一超标，度数就蹭蹭涨！",
+      "highlights": ["眼轴天生偏长", "调节偏弱", "蹭蹭涨"],
+      "rate": "+8%",
+      "post_pause": 0.24,
+      "pose": "kaka_05",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e21_04_outdoor",
+      "scene": "S04_HABITS",
+      "beat": "outdoor_2h",
+      "text": "但是只要做好三件事，完全可以避开高度近视：第一，每天保证户外自然光两小时。",
+      "tts_text": "但是只要做好三件事，完全可以避开高度近视：第一，每天保证户外自然光两小时。",
+      "subtitle": "避开高度近视第 1 件事：每天保证户外自然光 2 小时！",
+      "highlights": ["户外自然光 2 小时"],
+      "rate": "+8%",
+      "post_pause": 0.22,
+      "pose": "kaka_06",
+      "sfx": "glass_chime"
+    },
+    {
+      "id": "e21_05_screen",
+      "scene": "S04_HABITS",
+      "beat": "screen_limit",
+      "text": "第二，杜绝长时间屏幕，严控近距离用眼。",
+      "tts_text": "第二，杜绝长时间屏幕，严控近距离用眼。",
+      "subtitle": "第 2 件事：杜绝长时间电子屏幕，严控近距离用眼！",
+      "highlights": ["杜绝长时间电子屏幕", "严控近距离用眼"],
+      "rate": "+8%",
+      "post_pause": 0.22,
+      "pose": "kaka_03",
+      "sfx": "focus_click"
+    },
+    {
+      "id": "e21_06_monitor",
+      "scene": "S04_HABITS",
+      "beat": "monitor_3m",
+      "text": "第三，每三个月监测眼轴、屈光、视功能，及时干预。",
+      "tts_text": "第三，每三个月监测眼轴、屈光、视功能，及时干预。",
+      "subtitle": "第 3 件事：每 3 个月监测眼轴、屈光与视功能，及时干预！",
+      "highlights": ["每 3 个月监测", "眼轴", "视功能"],
+      "rate": "+8%",
+      "post_pause": 0.26,
+      "pose": "kaka_16",
+      "sfx": "snap_lock"
+    },
+    {
+      "id": "e21_07_outro",
+      "scene": "S05_OUTRO",
+      "beat": "outro_cta",
+      "text": "先天不足，后天可控。做好科学防控，遗传孩子也可以稳住低度数！关注卡卡老师，陪你科学护眼。",
+      "tts_text": "先天不足，后天可控。做好科学防控，遗传孩子也可以稳住低度数！关注卡卡老师，陪你科学护眼。",
+      "subtitle": "先天不足，后天可控！做好科学防控，照样稳住低度数！",
+      "highlights": ["先天不足，后天可控", "稳住低度数"],
+      "rate": "+7%",
+      "post_pause": 0.60,
+      "pose": "kaka_02",
+      "sfx": "glass_chime"
+    }
+  ]
+}

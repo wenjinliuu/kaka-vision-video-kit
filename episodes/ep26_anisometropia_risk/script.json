@@ -1,0 +1,66 @@
+{
+  "prefix": "ep26",
+  "title": "屈光参差的孩子，不戴镜会有什么后果？",
+  "episode_tag": "视光小课堂 · EP26",
+  "lead_in": 0.20,
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-XiaoyiNeural",
+    "rate": "+9%",
+    "pitch": "-4Hz"
+  },
+  "segments": [
+    {
+      "id": "e26_01_intro",
+      "scene": "S01_INTRO",
+      "beat": "dizzy_hook",
+      "text": "有屈光参差的孩子，千万不能拖、不能凑活！双眼度数不平衡，看东西重影、头晕、极易视疲劳。",
+      "tts_text": "有屈光参差的孩子，千万不能拖、不能凑活！双眼度数不平衡，看东西重影、头晕、极易视疲劳。",
+      "subtitle": "屈光参差千万别拖！双眼失衡 → 看物重影、头晕、极易视疲劳",
+      "highlights": ["千万别拖", "重影", "头晕"],
+      "rate": "+9%",
+      "post_pause": 0.20,
+      "pose": "kaka_08",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e26_02_disuse",
+      "scene": "S02_DISUSE",
+      "beat": "eye_patch_mask",
+      "text": "孩子会习惯性只用好眼看，彻底废用差眼！",
+      "tts_text": "孩子会习惯性只用好眼看，彻底废用差眼！",
+      "subtitle": "久而久之：孩子只用好眼硬扛，差眼被彻底「废用」！",
+      "highlights": ["只用好眼硬扛", "彻底「废用」"],
+      "rate": "+8%",
+      "post_pause": 0.20,
+      "pose": "kaka_09",
+      "sfx": "power_down"
+    },
+    {
+      "id": "e26_03_collapse",
+      "scene": "S03_COLLAPSE",
+      "beat": "stereo_collapse",
+      "text": "长期放任，不仅度数快速飙升，还会出现斜视、单眼弱视、立体视缺失！屈光参差是儿童视力的隐形杀手！",
+      "tts_text": "长期放任，不仅度数快速飙升，还会出现斜视、单眼弱视、立体视缺失！屈光参差是儿童视力的隐形杀手！",
+      "subtitle": "放任后果：度数飙升 + 斜视 + 单眼弱视 + 3D 立体视彻底缺失！",
+      "highlights": ["度数飙升", "斜视", "单眼弱视", "立体视彻底缺失"],
+      "rate": "+9%",
+      "post_pause": 0.22,
+      "pose": "kaka_05",
+      "sfx": "pulse_warn"
+    },
+    {
+      "id": "e26_04_outro",
+      "scene": "S04_OUTRO",
+      "beat": "outro_cta",
+      "text": "早矫正、早平衡，才能保住孩子完整的视功能！关注卡卡老师，带你看懂孩子的眼睛。",
+      "tts_text": "早矫正、早平衡，才能保住孩子完整的视功能！关注卡卡老师，带你看懂孩子的眼睛。",
+      "subtitle": "早矫正 · 早平衡，保住孩子完整的 3D 立体视功能！",
+      "highlights": ["早矫正 · 早平衡", "完整视功能"],
+      "rate": "+8%",
+      "post_pause": 0.55,
+      "pose": "kaka_02",
+      "sfx": "power_up"
+    }
+  ]
+}

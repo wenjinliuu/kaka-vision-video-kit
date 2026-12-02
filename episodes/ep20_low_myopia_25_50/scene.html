@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP20 · 低度近视25度、50度，要不要戴眼镜？ (v6.0 极简光学实验室)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="clinical">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 爆款答疑</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_gallery.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 黄金干预期</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">不分度数高低 · 只看用眼状态</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">评论区留言「度数 + 看黑板是否吃力」</div>
+      <div class="outro-cta-note">卡卡老师帮你把好近视防控第一关</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const STEPS = ["破除误区", "状态自检", "硬扛风险", "黄金干预"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- S01 INTRO: Tactile Apple-Watch Metallic Diopter Dial (25° <-> 50°) ---------- */
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const cx = 540, cy = 838, R = 216;
+  const val = Math.round(V6.lerp(25, 50, Math.sin(t * 2.2) * 0.5 + 0.5));
+
+  ctx.save();
+  // Outer brushed metallic bezel ring
+  ctx.shadowColor = "rgba(15, 23, 42, 0.10)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 18;
+  const bezel = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+  bezel.addColorStop(0, "#FFFFFF"); bezel.addColorStop(0.5, "#E2E8F0"); bezel.addColorStop(1, "#F8FAFC");
+  ctx.fillStyle = bezel;
+  ctx.beginPath(); ctx.arc(cx, cy, R + 24, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowColor = "transparent";
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+  // Dial ticks
+  for (let i = 0; i < 48; i++) {
+    const a = -Math.PI / 2 + (i / 48) * Math.PI * 2;
+    const major = i % 4 === 0;
+    ctx.strokeStyle = major ? "rgba(67, 56, 202, 0.45)" : "rgba(148, 163, 184, 0.25)";
+    ctx.lineWidth = major ? 3 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * (R - (major ? 22 : 12)), cy + Math.sin(a) * (R - (major ? 22 : 12)));
+    ctx.lineTo(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4));
+    ctx.stroke();
+  }
+
+  // Sweeping indigo progress arc
+  const frac = (val / 100);
+  ctx.strokeStyle = "#4338CA"; ctx.lineWidth = 10; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(cx, cy, R - 38, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("初查屈光度", cx, cy - 56);
+  ctx.font = '900 94px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText(`${val}°`, cx + 10, cy + 32);
+  ctx.font = '800 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#4338CA";
+  ctx.fillText("假性近视 · 低度近视", cx, cy + 88);
+  ctx.restore();
+}
+
+/* ---------- S02 REFRAME: Slash Through Degree Dial -> Monolithic Verdict ---------- */
+function drawReframe(state) {
+  const p = state.segProg;
+  const slash = V6.easeOutCubic(V6.smoothstep(0.08, 0.45, p));
+  const reveal = V6.easeOutCubic(V6.smoothstep(0.32, 0.72, p));
+
+  // Top crossed-out myth pill
+  V6.drawGlassCard(ctx, 180, 504, 720, 174, 28, {
+    fill: "rgba(255, 255, 255, 0.76)", border: "rgba(148, 163, 184, 0.32)"
+  });
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#94A3B8";
+  ctx.fillText("错误判断标准", 540, 558);
+  ctx.font = '900 44px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("只看 25° / 50° 度数高低", 540, 626);
+
+  // Crisp crimson laser strikethrough line
+  ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 6; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(260, 614);
+  ctx.lineTo(V6.lerp(260, 820, slash), 614);
+  ctx.stroke();
+  ctx.restore();
+
+  // Giant Apple Editorial Monument Card
+  V6.drawGlassCard(ctx, 92, 742 + V6.lerp(36, 0, reveal), 896, 520, 34, {
+    alpha: reveal, accentTop: "#4338CA", fill: "rgba(255, 255, 255, 0.95)"
+  });
+  ctx.save(); ctx.globalAlpha = reveal;
+  const yy = 742 + V6.lerp(36, 0, reveal);
+  ctx.textAlign = "center";
+  ctx.font = '800 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#4338CA";
+  ctx.fillText("卡卡老师 · 临床标准答案", 540, yy + 94);
+  ctx.font = '900 72px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("不分度数高低", 540, yy + 224);
+  ctx.fillStyle = "#4338CA";
+  ctx.fillText("只看用眼状态", 540, yy + 324);
+
+  // Subtle stethoscope heartbeat waveform line at bottom of card
+  ctx.strokeStyle = "rgba(67, 56, 202, 0.45)"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(190, yy + 422); ctx.lineTo(440, yy + 422);
+  ctx.lineTo(466, yy + 392); ctx.lineTo(494, yy + 452);
+  ctx.lineTo(526, yy + 372); ctx.lineTo(558, yy + 436);
+  ctx.lineTo(582, yy + 422); ctx.lineTo(890, yy + 422);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- S03 SYMPTOM DIAGNOSTIC RACK: 4 Live Clinical Alert Lamps ---------- */
+function drawSymptoms(state) {
+  const t = state.t, p = state.segProg;
+  const items = [
+    { idx: "01", title: "上课看不清黑板", sub: "坐中后排字迹发虚、需要抄同桌笔记", at: 0.04 },
+    { idx: "02", title: "看远容易眯眼睛", sub: "下意识挤眼压迫角膜寻找清晰感", at: 0.22 },
+    { idx: "03", title: "频繁揉眼睛", sub: "视物模糊伴干涩酸胀的典型求救", at: 0.40 },
+    { idx: "04", title: "读写易用眼疲劳", sub: "写作业不久就喊累、注意力下降", at: 0.56 }
+  ];
+
+  items.forEach((it, i) => {
+    const on = V6.easeOutCubic((p - it.at) / 0.16);
+    const y = 482 + i * 172;
+    V6.drawGlassCard(ctx, 92, y, 896, 144, 24, {
+      fill: on > 0.5 ? "rgba(255, 255, 255, 0.96)" : "rgba(255, 255, 255, 0.72)",
+      border: on > 0.5 ? "rgba(220, 38, 38, 0.36)" : "rgba(255, 255, 255, 0.9)"
+    });
+    ctx.save();
+    // Status lamp on left
+    const lx = 152, ly = y + 72;
+    if (on > 0.5) {
+      V6.drawGlowDot(ctx, lx, ly, 12, "rgba(220, 38, 38, 1)", 34 + Math.sin(t * 7 + i) * 5);
+    } else {
+      ctx.fillStyle = "#CBD5E1";
+      ctx.beginPath(); ctx.arc(lx, ly, 11, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.font = '900 30px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(it.title, 204, y + 66);
+    ctx.font = '600 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText(it.sub, 204, y + 106);
+
+    // Apple-style toggle switch on right flipping ON in crimson!
+    const swX = 838, swY = y + 52, swW = 104, swH = 42;
+    ctx.fillStyle = on > 0.5 ? "#DC2626" : "#E2E8F0";
+    V6.roundRectPath(ctx, swX, swY, swW, swH, 21); ctx.fill();
+    const knobX = V6.lerp(swX + 21, swX + swW - 21, on);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(knobX, swY + 21, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // Triggered Bottom Verdict Pill
+  const vIn = V6.easeOutCubic((p - 0.68) / 0.22);
+  V6.drawGlassCard(ctx, 92, 1196, 896, 152, 24, {
+    alpha: Math.max(0.25, vIn),
+    fill: "rgba(255, 241, 242, 0.96)",
+    border: "rgba(220, 38, 38, 0.45)"
+  });
+  ctx.save(); ctx.globalAlpha = Math.max(0.3, vIn);
+  ctx.textAlign = "center";
+  ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#B91C1C";
+  ctx.fillText("只要亮起任意一项：哪怕只有 25° 也需干预矫正！", 540, 1282);
+  ctx.restore();
+}
+
+/* ---------- S04 HARD PUSH: Compensation Tension Wire + Rapid Progression Odometer ---------- */
+function drawHardPush(state) {
+  const t = state.t, p = state.segProg;
+  const prog = V6.easeInOutCubic(V6.smoothstep(0.06, 0.78, p));
+  const deg = Math.round(V6.lerp(25, 200, prog));
+
+  // Upper Card: Vibrating Compensation Elastic Tension Wire
+  V6.drawGlassCard(ctx, 92, 476, 896, 218, 26, { accentTop: "#DC2626" });
+  ctx.save();
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#DC2626";
+  ctx.fillText("硬扛不戴 · 睫状肌持续用力代偿负荷", 136, 526);
+  ctx.textAlign = "right";
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif';
+  ctx.fillText(`调节张力 ${Math.round(V6.lerp(35, 99, prog))}%`, 944, 526);
+  ctx.textAlign = "left";
+
+  // Vibrating taut tension line
+  ctx.strokeStyle = prog > 0.4 ? "#DC2626" : "#D97706";
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  for (let x = 140; x <= 940; x += 10) {
+    const u = (x - 140) / 800;
+    const env = Math.sin(u * Math.PI);
+    const vib = Math.sin(t * 42 + u * 26) * (6 + prog * 18) * env;
+    const y = 618 + vib;
+    if (x === 140) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  V6.drawGlowDot(ctx, 140, 618, 7, "rgba(220,38,38,1)", 18);
+  V6.drawGlowDot(ctx, 940, 618, 7, "rgba(220,38,38,1)", 18);
+  ctx.restore();
+
+  // Lower Card: Exponential Progression Chart + Spinning Degree Odometer
+  V6.drawGlassCard(ctx, 92, 728, 896, 640, 28, { accentTop: "#0F172A" });
+  ctx.save();
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("硬扛不戴 · 度数飞速演进轨迹", 136, 782);
+
+  // Big Spinning Odometer Top-Right
+  ctx.textAlign = "right";
+  ctx.font = '900 68px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = deg >= 100 ? "#DC2626" : "#4338CA";
+  ctx.fillText(`${deg}°`, 944, 836);
+  ctx.font = '800 20px "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = deg >= 100 ? "#B91C1C" : "#64748B";
+  ctx.fillText(deg >= 100 ? "已成真性近视 · 终身不可逆" : "低度假性 / 临界期", 944, 874);
+  ctx.textAlign = "left";
+
+  // Clean Grid + Exponential Curve
+  const gx0 = 156, gx1 = 920, gy0 = 1220, gy1 = 924;
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.08)"; ctx.lineWidth = 1.5;
+  for (let k = 0; k <= 3; k++) {
+    const yy = V6.lerp(gy0, gy1, k / 3);
+    ctx.beginPath(); ctx.moveTo(gx0, yy); ctx.lineTo(gx1, yy); ctx.stroke();
+  }
+  const months = ["第 1 月", "第 3 月", "第 6 月", "1 年后"];
+  months.forEach((m, i) => {
+    const mx = V6.lerp(gx0, gx1, i / 3);
+    ctx.textAlign = "center";
+    ctx.font = '700 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText(m, mx, gy0 + 42);
+  });
+
+  // Animated Rising Curve
+  const steps = 60;
+  const maxStep = Math.max(2, Math.round(steps * prog));
+  ctx.beginPath();
+  for (let i = 0; i <= maxStep; i++) {
+    const u = i / steps;
+    const cx = V6.lerp(gx0, gx1, u);
+    const cy = V6.lerp(gy0 - 24, gy1 + 12, Math.pow(u, 1.55));
+    if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+  }
+  const cg = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
+  cg.addColorStop(0, "#4338CA"); cg.addColorStop(0.5, "#EA580C"); cg.addColorStop(1, "#DC2626");
+  ctx.strokeStyle = cg; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.stroke();
+
+  // Leading dot
+  const uEnd = maxStep / steps;
+  const ex = V6.lerp(gx0, gx1, uEnd);
+  const ey = V6.lerp(gy0 - 24, gy1 + 12, Math.pow(uEnd, 1.55));
+  V6.drawGlowDot(ctx, ex, ey, 10, "rgba(220, 38, 38, 1)", 30);
+
+  // Irreversible Stamp Pill
+  if (prog > 0.72) {
+    const sa = V6.clamp01((prog - 0.72) / 0.22);
+    V6.drawGlassCard(ctx, 270, 1286, 540, 62, 31, {
+      alpha: sa, fill: "rgba(255, 241, 242, 0.96)", border: "rgba(220, 38, 38, 0.45)"
+    });
+    ctx.globalAlpha = sa; ctx.textAlign = "center";
+    ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#B91C1C";
+    ctx.fillText("儿童近视一旦成真，终身不可逆！", 540, 1326);
+  }
+  ctx.restore();
+}
+
+/* ---------- S05 GOLDEN INTERVENTION WINDOW ---------- */
+function drawGoldenWindow(state) {
+  const p = state.segProg;
+  const gIn = V6.easeOutCubic(p / 0.35);
+
+  // Golden Highlight Band Chart
+  V6.drawGlassCard(ctx, 92, 488, 896, 424, 28, { accentTop: "#D97706" });
+  ctx.save();
+  // Warm Gold Band on the left third (25°~50° Golden Window!)
+  const gx0 = 152, gx1 = 928, gy0 = 832, gy1 = 574;
+  ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
+  V6.roundRectPath(ctx, gx0, gy1, 260, gy0 - gy1, 16); ctx.fill();
+  ctx.strokeStyle = "rgba(217, 119, 6, 0.55)"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+  V6.roundRectPath(ctx, gx0, gy1, 260, gy0 - gy1, 16); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.font = '900 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#B45309";
+  ctx.fillText("25°~50° 黄金干预期", gx0 + 22, gy1 + 40);
+
+  // Dashed red un-intervened path vs Solid emerald stabilized path!
+  ctx.strokeStyle = "rgba(220, 38, 38, 0.38)"; ctx.lineWidth = 4; ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(gx0, gy0 - 26); ctx.quadraticCurveTo(gx0 + 360, gy0 - 80, gx1, gy1 + 14);
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Stabilized emerald flat curve!
+  ctx.strokeStyle = "#059669"; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(gx0, gy0 - 26);
+  ctx.lineTo(V6.lerp(gx0, gx1, gIn), gy0 - 46);
+  ctx.stroke();
+  V6.drawGlowDot(ctx, V6.lerp(gx0, gx1, gIn), gy0 - 46, 9, "rgba(5, 150, 105, 1)", 26);
+  ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#059669";
+  ctx.fillText("科学干预 → 度数稳控延缓增长", 520, gy0 - 72);
+  ctx.restore();
+
+  // Two clean Action Pillars below
+  const pillars = [
+    { x: 92, k: "01 科学精准配镜", l1: "解除过度调节负担", l2: "阻断眼轴过快拉长", col: "#4338CA" },
+    { x: 554, k: "02 合理视光防控", l1: "定期建档监测眼轴", l2: "配合规范读写与户外", col: "#059669" }
+  ];
+  pillars.forEach((pl, i) => {
+    const en = V6.easeOutCubic((p - 0.18 - i * 0.16) / 0.24);
+    V6.drawGlassCard(ctx, pl.x, 962, 434, 344, 26, { alpha: Math.max(0.25, en), accentTop: pl.col });
+    ctx.save(); ctx.globalAlpha = Math.max(0.3, en);
+    V6.drawCheck(ctx, pl.x + 48, 1034, 20, pl.col);
+    ctx.font = '900 30px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(pl.k, pl.x + 36, 1114);
+    ctx.font = '600 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#475569";
+    ctx.fillText(pl.l1, pl.x + 36, 1172);
+    ctx.fillText(pl.l2, pl.x + 36, 1212);
+    ctx.restore();
+  });
+}
+
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+  const sMap = { S01_INTRO: -1, S02_REFRAME: 0, S03_SYMPTOMS: 1, S04_HARD_PUSH: 2, S05_GOLDEN: 3, S06_OUTRO: 4 };
+  const idx = sMap[sc] != null ? sMap[sc] : -1;
+  V6.setPillNav(STEPS, idx, { warnIndex: (sc === "S04_HARD_PUSH" || sc === "S03_SYMPTOMS" ? idx : -1), doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("爆款答疑 · 低度近视",
+      '孩子刚查出 <span class="hl">25°、50°</span><br>到底要不要戴眼镜？',
+      "很多家长最容易在第一步做错决定");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw" });
+  } else if (sc === "S02_REFRAME") {
+    V6.setHeader("01 · 破除唯度数论",
+      '标准答案只有一句<br><span class="hl">只看用眼状态</span>',
+      "度数数字高低，绝不是唯一判断标准");
+    drawReframe(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw" });
+  } else if (sc === "S03_SYMPTOMS") {
+    V6.setHeader("02 · 4 项红灯自检",
+      '出现这些<span class="hl-warn">用眼信号</span><br>哪怕 25° 也需要干预',
+      "别等孩子看不清黑板还硬扛", "warn");
+    drawSymptoms(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S04_HARD_PUSH") {
+    V6.setHeader("03 · 硬扛不戴的代价",
+      '用力代偿 → <span class="hl-warn">眼轴飞快涨</span><br>几个月变真性近视！',
+      "儿童近视一旦成真，终身不可逆", "warn");
+    drawHardPush(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S05_GOLDEN") {
+    V6.setHeader("04 · 把握最佳时机",
+      '低度阶段是<span class="hl-amber">黄金干预期</span><br>科学防控完全可稳住',
+      "早干预、轻负担、稳控眼轴增速", "ok");
+    drawGoldenWindow(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-ok" });
+  } else if (sc === "S06_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

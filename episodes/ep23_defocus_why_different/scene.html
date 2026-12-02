@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP23 · 为什么同样戴离焦镜片，有的控得好有的涨得快？ (v6.0 离焦镜X光拆解)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="optics">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 离焦拆解</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_mint.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 离焦控度铁三角</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">精准验配 · 规范佩戴 · 好习惯缺一不可</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">复查报告单看不懂、不知道控得稳不稳？</div>
+      <div class="outro-cta-note">评论区留言数值，卡卡老师帮你免费解读</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const STEPS = ["验光参数", "镜架防滑", "佩戴时长", "用眼地基"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- S01 INTRO: Two Identical Defocus Lenses, Opposite Outcomes ---------- */
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const cols = [
+    { x: 92, title: "别人家孩子 · 稳控", sub: "离焦光盾全天候生效", ok: true, col: "#059669" },
+    { x: 554, title: "同款镜片 · 仍在涨", sub: "关键环节失准导致打折", ok: false, col: "#E11D48" }
+  ];
+  cols.forEach((c) => {
+    V6.drawGlassCard(ctx, c.x, 492, 434, 650, 28, { accentTop: c.col });
+    const lx = c.x + 217, ly = 696, lr = 112;
+    ctx.save();
+    const lg = ctx.createRadialGradient(lx - 26, ly - 26, 10, lx, ly, lr);
+    lg.addColorStop(0, "#FFFFFF");
+    lg.addColorStop(0.65, c.ok ? "rgba(204, 251, 241, 0.72)" : "rgba(241, 245, 249, 0.80)");
+    lg.addColorStop(1, c.ok ? "rgba(186, 230, 253, 0.90)" : "rgba(254, 226, 226, 0.85)");
+    ctx.fillStyle = lg;
+    ctx.strokeStyle = c.col; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Microlens ring array (steady vivid green on left, flickering broken gray/red on right)
+    for (const r of [42, 64, 86]) {
+      const n = Math.round(r * 0.42);
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + t * 0.35;
+        const on = c.ok || ((i + Math.floor(t * 5)) % 3 === 0);
+        ctx.fillStyle = c.ok ? "rgba(5, 150, 105, 0.78)" : (on ? "rgba(225, 29, 72, 0.55)" : "rgba(148, 163, 184, 0.25)");
+        ctx.beginPath(); ctx.arc(lx + Math.cos(ang) * r, ly + Math.sin(ang) * r, 3.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Mini trend chart below lens
+    const gx0 = c.x + 48, gx1 = c.x + 386, gy = 980;
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.10)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(gx0, gy); ctx.lineTo(gx1, gy); ctx.stroke();
+    ctx.strokeStyle = c.col; ctx.lineWidth = 5.5; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(gx0, gy - 14);
+    ctx.lineTo(gx1, c.ok ? gy - 26 : gy - 110);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(c.title, lx, 1044);
+    ctx.font = '700 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = c.col;
+    ctx.fillText(c.sub, lx, 1088);
+    ctx.restore();
+  });
+}
+
+/* ---------- S02 SWITCH 1 & 2: Macro Lens X-Ray PD/PH + Live Physical Frame Slip-Down! ---------- */
+function drawSwitch12(state) {
+  const t = state.t, p = state.segProg;
+  const isSlip = state.beat === "frame_slip_off";
+
+  if (!isSlip) {
+    // Switch 1: Macro X-Ray of Defocus Microlens Ring + Live Pupil Reticle Alignment!
+    const cx = 540, cy = 836, lr = 248;
+    const align = V6.easeInOutCubic(V6.smoothstep(0.25, 0.72, p));
+    const pupX = cx + V6.lerp(72, 0, align);
+    const pupY = cy - V6.lerp(48, 0, align);
+    const aligned = align > 0.85;
+
+    ctx.save();
+    // Large macro crystal lens glass disc
+    ctx.shadowColor = "rgba(0, 113, 227, 0.12)"; ctx.shadowBlur = 46; ctx.shadowOffsetY = 18;
+    const lg = ctx.createRadialGradient(cx - 60, cy - 60, 20, cx, cy, lr);
+    lg.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+    lg.addColorStop(0.55, "rgba(224, 242, 254, 0.76)");
+    lg.addColorStop(1, "rgba(186, 230, 253, 0.92)");
+    ctx.fillStyle = lg;
+    ctx.beginPath(); ctx.arc(cx, cy, lr, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = aligned ? "#059669" : "#0071E3"; ctx.lineWidth = 4; ctx.stroke();
+
+    // 5 Concentric Microlenslet Rings
+    for (const r of [94, 128, 162, 196, 226]) {
+      const n = Math.round(r * 0.36);
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + t * 0.2;
+        ctx.fillStyle = aligned ? "rgba(13, 148, 136, 0.68)" : "rgba(0, 113, 227, 0.42)";
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Central 9mm Clear Optical Aperture
+    ctx.fillStyle = "rgba(255, 255, 255, 0.86)";
+    ctx.strokeStyle = aligned ? "#059669" : "#E11D48"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.arc(cx, cy, 66, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+
+    // Moving Pupil Target Reticle snapping into dead center!
+    ctx.strokeStyle = aligned ? "#059669" : "#E11D48"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pupX - 38, pupY); ctx.lineTo(pupX + 38, pupY);
+    ctx.moveTo(pupX, pupY - 38); ctx.lineTo(pupX, pupY + 38);
+    ctx.stroke();
+    V6.drawGlowDot(ctx, pupX, pupY, 9, aligned ? "rgba(5,150,105,1)" : "rgba(225,29,72,1)", 26);
+
+    V6.drawSpatialCallout(ctx, cx - 190, cy - 130, 290, 526,
+      "周边微透镜环", "提供离焦防控信号", { color: "#0D9488", align: "right", arm: 14, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, cx + 66, cy, 782, 578,
+      "中心清晰孔径", "必须1:1对准瞳孔", { color: aligned ? "#059669" : "#E11D48", align: "left", arm: 14, titleSize: 22, subSize: 18 });
+
+    // Bottom status bar
+    V6.drawGlassCard(ctx, 92, 1172, 896, 152, 24, { accentTop: aligned ? "#059669" : "#E11D48" });
+    if (aligned) V6.drawCheck(ctx, 148, 1248, 20, "#059669");
+    else V6.drawCross(ctx, 148, 1248, 20, "#E11D48");
+    ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText(aligned ? "瞳高 PH + 瞳距 PD 精准锁定 → 防控信号满格" : "瞳高 / 瞳距偏差 → 视线偏离中心孔径！", 188, 1240);
+    ctx.font = '600 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText("实框点瞳决定孩子每一秒到底是不是透过正确光学区视物", 188, 1280);
+    ctx.restore();
+
+  } else {
+    // Switch 2: REAL PHYSICAL FRAME SLIP-DOWN -> DEFOCUS SHIELD POWERS OFF!
+    const slip = V6.easeInOutCubic(V6.smoothstep(0.14, 0.72, p)) * 68;
+    const off = slip > 24;
+
+    const a = V6.drawParametricEye(ctx, {
+      cx: 568, cy: 764, radius: 174, t,
+      axialStretch: 0.14,
+      frontLens: "defocus",
+      frontLensSlide: 1.0,
+      lensSlipY: slip,
+      defocusActive: !off
+    });
+
+    // Animated downward red slip vector next to front lens!
+    ctx.save();
+    ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+    const sx = a.frontLens[0] - 58;
+    ctx.beginPath(); ctx.moveTo(sx, 636); ctx.lineTo(sx, 636 + slip + 36);
+    ctx.moveTo(sx - 10, 636 + slip + 24); ctx.lineTo(sx, 636 + slip + 36); ctx.lineTo(sx + 10, 636 + slip + 24);
+    ctx.stroke();
+    ctx.restore();
+
+    V6.drawSpatialCallout(ctx, a.frontLens[0], a.frontLens[1] - 46, 286, 526,
+      `镜架下滑 ${(slip / 11).toFixed(1)}mm`, "微透镜区下移错位", { color: "#E11D48", align: "right", arm: 14, titleSize: 22, subSize: 18 });
+    V6.drawSpatialCallout(ctx, a.fovea[0], a.fovea[1], 776, 562,
+      off ? "防控光盾 OFF" : "防控光盾 ON", off ? "周边信号彻底失效" : "正常形成离焦信号",
+      { color: off ? "#E11D48" : "#059669", align: "left", arm: 14, titleSize: 22, subSize: 18 });
+
+    // Status Card below
+    V6.drawGlassCard(ctx, 92, 1084, 896, 250, 26, {
+      accentTop: "#E11D48", fill: "rgba(255, 241, 242, 0.92)", border: "rgba(225, 29, 72, 0.30)"
+    });
+    ctx.save();
+    V6.drawCross(ctx, 148, 1166, 20, "#E11D48");
+    ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+    ctx.fillText("镜架一滑，几千块离焦镜直接退化成普通镜片！", 188, 1176);
+    ctx.font = '700 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#334155";
+    ctx.fillText("孩子低头写作业最容易滑框 → 务必定期调校鼻托 + 加配防滑耳套", 148, 1254);
+    ctx.restore();
+  }
+}
+
+/* ---------- S03 SWITCH 3 & 4: 24h Shield Clock (10h Threshold) + Habit Foundation Blocks ---------- */
+function drawSwitch34(state) {
+  const t = state.t, p = state.segProg;
+  if (state.beat === "wear_10h") {
+    const hrs = V6.lerp(4.0, 12.0, V6.easeInOutCubic(V6.smoothstep(0.08, 0.78, p)));
+    const pass = hrs >= 10.0;
+    const cx = 540, cy = 824, R = 218;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.08)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+    ctx.beginPath(); ctx.arc(cx, cy, R + 24, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    // Outer 16-hour waking dial track
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.08)"; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.arc(cx, cy, R - 18, 0, Math.PI * 2); ctx.stroke();
+
+    // 10h threshold marker tick
+    const tenAng = -Math.PI / 2 + (10 / 16) * Math.PI * 2;
+    ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(tenAng) * (R - 38), cy + Math.sin(tenAng) * (R - 38));
+    ctx.lineTo(cx + Math.cos(tenAng) * (R + 8), cy + Math.sin(tenAng) * (R + 8));
+    ctx.stroke();
+
+    // Sweeping wear duration arc (dashed broken amber <10h, solid glowing emerald >=10h!)
+    ctx.strokeStyle = pass ? "#059669" : "#D97706";
+    ctx.lineWidth = 18; ctx.lineCap = "round";
+    if (!pass) ctx.setLineDash([14, 12]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 18, -Math.PI / 2, -Math.PI / 2 + (hrs / 16) * Math.PI * 2);
+    ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.textAlign = "center";
+    ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText("每日有效佩戴时长", cx, cy - 58);
+    ctx.font = '900 84px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = pass ? "#059669" : "#D97706";
+    ctx.fillText(`${hrs.toFixed(1)}h`, cx, cy + 28);
+    ctx.font = '800 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = pass ? "#065F46" : "#B45309";
+    ctx.fillText(pass ? "达到 ≥10h · 离焦护盾完全闭合" : "不足 10 小时 · 防控效果大打折扣", cx, cy + 82);
+    ctx.restore();
+
+    // Bottom Comparison Strip
+    V6.drawGlassCard(ctx, 92, 1146, 434, 190, 24, { accentTop: "#D97706" });
+    V6.drawGlassCard(ctx, 554, 1146, 434, 190, 24, { accentTop: "#059669" });
+    ctx.save();
+    V6.drawCross(ctx, 134, 1204, 16, "#D97706");
+    ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("只在写作业时戴", 164, 1212);
+    ctx.font = '600 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+    ctx.fillText("累计不足 10 小时，信号中断", 122, 1272);
+
+    V6.drawCheck(ctx, 596, 1204, 16, "#059669");
+    ctx.font = '900 26px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+    ctx.fillText("每天坚持 ≥ 10 小时", 626, 1212);
+    ctx.font = '600 21px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#059669";
+    ctx.fillText("持续稳定输出延缓眼轴信号", 584, 1272);
+    ctx.restore();
+
+  } else {
+    // Switch 4: Architectural Load-Bearing Foundation Blocks supporting the Defocus Lens!
+    const build = V6.easeOutCubic(p / 0.45);
+    const lensY = 678 + Math.sin(t * 2.2) * 5;
+
+    // Top Floating Bonus Badge: Defocus Lens
+    V6.drawGlassCard(ctx, 210, 502, 660, 290, 28, { accentTop: "#0071E3" });
+    V6.drawEyeglassesFront(ctx, 540, 622, 1.32, {
+      frameColor: "#0071E3", frameWidth: 9, showDefocus: true, defocusOn: true, t
+    });
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0071E3";
+    ctx.fillText("防控镜片 = 强力加分项", 540, 752);
+    ctx.restore();
+
+    // Upward support arrows from 3 Stone Foundation Pillars
+    ctx.save();
+    ctx.strokeStyle = "#059669"; ctx.lineWidth = 3.5;
+    for (const ax of [240, 540, 840]) {
+      ctx.beginPath(); ctx.moveTo(ax, 886); ctx.lineTo(ax, 816);
+      ctx.moveTo(ax - 9, 830); ctx.lineTo(ax, 816); ctx.lineTo(ax + 9, 830);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3 Rock-Solid Architectural Foundation Pillars
+    const blocks = [
+      { k: "地基 01", title: "户外自然光", sub: "每天 ≥ 2 小时", col: "#0D9488" },
+      { k: "地基 02", title: "规范读写习惯", sub: "一拳一尺一寸", col: "#0071E3" },
+      { k: "地基 03", title: "严控用眼距离", sub: "劳逸结合不熬夜", col: "#059669" }
+    ];
+    blocks.forEach((b, i) => {
+      const en = V6.easeOutCubic((p - i * 0.12) / 0.25);
+      const bx = 92 + i * 304;
+      const by = 908 + V6.lerp(28, 0, en);
+      V6.drawGlassCard(ctx, bx, by, 288, 252, 24, { alpha: Math.max(0.25, en), accentTop: b.col });
+      ctx.save(); ctx.globalAlpha = Math.max(0.3, en);
+      V6.drawCheck(ctx, bx + 144, by + 64, 20, b.col);
+      ctx.textAlign = "center";
+      ctx.font = '800 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = b.col;
+      ctx.fillText(b.k, bx + 144, by + 116);
+      ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+      ctx.fillText(b.title, bx + 144, by + 164);
+      ctx.font = '600 20px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+      ctx.fillText(b.sub, bx + 144, by + 208);
+      ctx.restore();
+    });
+
+    // Bottom Summary Equation
+    V6.drawGlassCard(ctx, 92, 1212, 896, 126, 22, { fill: "rgba(236, 253, 245, 0.94)", border: "rgba(5, 150, 105, 0.35)" });
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = '900 29px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#065F46";
+    ctx.fillText("精准验配  +  规范佩戴  +  用眼习惯  =  稳控度数", 540, 1286);
+    ctx.restore();
+  }
+}
+
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+  const sMap = { S01_INTRO: -1, S02_SWITCH_1_2: (state.beat === "frame_slip_off" ? 1 : 0), S03_SWITCH_3_4: (state.beat === "habit_base" ? 3 : 2), S04_OUTRO: 4 };
+  const idx = sMap[sc] != null ? sMap[sc] : -1;
+  V6.setPillNav(STEPS, idx, { warnIndex: (state.beat === "frame_slip_off" ? 1 : -1), doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("离焦镜片深度拆解",
+      '同样戴离焦镜片<br>为何有人稳控、有人<span class="hl-warn">还在涨</span>？',
+      "镜片只是工具，绝不是戴上就高枕无忧的护身符");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw-warn" });
+  } else if (sc === "S02_SWITCH_1_2") {
+    const isSlip = state.beat === "frame_slip_off";
+    V6.setHeader(isSlip ? "开关 02 · 镜架稳定性" : "开关 01 · 验光加工参数",
+      isSlip ? '镜架一<span class="hl-warn">下滑</span>偏移<br>周边防控区直接用不上！'
+             : '瞳高、瞳距<span class="hl">有没有测到位</span>？',
+      isSlip ? "物理下滑几毫米即可让离焦保护盾彻底离线"
+             : "中心清晰孔径与周边微透镜环，全靠实框点瞳对准", isSlip ? "warn" : "");
+    drawSwitch12(state);
+    V6.updateChrome(state, { mode: "science", kwClass: isSlip ? "kw-warn" : "kw" });
+  } else if (sc === "S03_SWITCH_3_4") {
+    const isHab = state.beat === "habit_base";
+    V6.setHeader(isHab ? "开关 04 · 基础用眼地基" : "开关 03 · 有效佩戴时长",
+      isHab ? '防控镜片是<span class="hl-ok">加分项</span><br>不能代替好习惯！'
+            : '每天达不到 <span class="hl-amber">10 小时</span><br>防控效果大打折扣',
+      isHab ? "户外 + 读写习惯 + 用眼距离，三块地基一个不能丢"
+            : "光学离焦需要持续稳定的每日累积刺激", isHab ? "ok" : "");
+    drawSwitch34(state);
+    V6.updateChrome(state, { mode: "science", kwClass: isHab ? "kw-ok" : "kw" });
+  } else if (sc === "S04_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>

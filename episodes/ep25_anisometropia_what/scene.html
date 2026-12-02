@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP25 · 什么是屈光参差？为什么最容易弱视？ (v6.0 双目神经带宽监控台)</title>
+<link rel="stylesheet" href="../../src/v6_kit/v6_base.css" />
+</head>
+<body data-theme="neural">
+<div id="root">
+  <div id="v6-grid-bg"></div>
+  <canvas id="stage-canvas" width="1080" height="1920"></canvas>
+
+  <div id="v6-top-bar">
+    <div class="v6-brand-mark"><span class="v6-brand-dot"></span><span>卡卡视光 · 30秒硬核</span></div>
+    <div id="v6-pill-nav"></div>
+  </div>
+
+  <div id="v6-header">
+    <div id="v6-eyebrow"></div>
+    <div id="v6-title"></div>
+    <div id="v6-subhead"></div>
+  </div>
+
+  <div id="v6-sub-wrap"><div id="v6-sub-text"></div></div>
+
+  <div id="v6-kaka-intro">
+    <img id="v6-kaka-intro-img" alt="卡卡老师" />
+  </div>
+
+  <div id="v6-outro-stage">
+    <img id="v6-outro-bg" src="../../assets/v6_plates/v6_outro_gallery.jpg" alt="" />
+    <div id="v6-outro-scrim"></div>
+    <div id="v6-outro-lockup">
+      <div class="outro-kicker">KAKA VISION LAB · 屈光参差（上篇）</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">屈光参差无法自愈 · 精准配镜平衡双眼</div>
+    </div>
+    <div id="v6-outro-cta">
+      <div class="outro-cta-title">双眼度数差距 ≥ 100°？千万别等弱视形成</div>
+      <div class="outro-cta-note">下集接着讲：屈光参差不戴镜的 4 大严重后果 →</div>
+    </div>
+    <div id="v6-outro-cast"></div>
+    <div id="v6-outro-contact"></div>
+    <div id="v6-outro-kaka-wrap">
+      <img id="v6-outro-kaka-img" alt="卡卡老师" />
+    </div>
+  </div>
+</div>
+
+<script src="../../src/v6_kit/v6_optics.js"></script>
+<script>
+const canvas = document.getElementById("stage-canvas");
+const ctx = canvas.getContext("2d");
+const STEPS = ["定义阈值", "大脑断闸", "弱视警报", "精准平衡"];
+
+window.initEpisode = async function(payload) {
+  await V6.init(payload);
+};
+
+/* ---------- S01 INTRO: Suspended Crystal Twin Lenses + Δ ≥ 100° Caliper ---------- */
+function drawIntro(state) {
+  const t = state.t, p = state.segProg;
+  const open = V6.easeOutCubic(p / 0.55);
+
+  const lcx = 310, rcx = 770, cy = 768, lr = 132;
+  // Left Good Eye Crystal Lens (-50°)
+  ctx.save();
+  const lg1 = ctx.createRadialGradient(lcx - 30, cy - 30, 10, lcx, cy, lr);
+  lg1.addColorStop(0, "#FFFFFF"); lg1.addColorStop(1, "rgba(186, 230, 253, 0.88)");
+  ctx.fillStyle = lg1; ctx.strokeStyle = "#0284C7"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(lcx, cy, lr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0284C7";
+  ctx.fillText("好眼 · 左眼", lcx, cy - 28);
+  ctx.font = '900 48px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("-50°", lcx, cy + 32);
+
+  // Right Poor Eye Crystal Lens (-250°)
+  const lg2 = ctx.createRadialGradient(rcx - 30, cy - 30, 10, rcx, cy, lr);
+  lg2.addColorStop(0, "#FFFFFF"); lg2.addColorStop(1, "rgba(254, 205, 211, 0.88)");
+  ctx.fillStyle = lg2; ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(rcx, cy, lr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#E11D48";
+  ctx.fillText("差眼 · 右眼", rcx, cy - 28);
+  ctx.font = '900 48px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+  ctx.fillText("-250°", rcx, cy + 32);
+
+  // Center Differential Caliper Span (Δ ≥ 100°)
+  ctx.strokeStyle = "#7C3AED"; ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(lcx, cy - 178); ctx.lineTo(rcx, cy - 178);
+  ctx.moveTo(lcx, cy - 194); ctx.lineTo(lcx, cy - 144);
+  ctx.moveTo(rcx, cy - 194); ctx.lineTo(rcx, cy - 144);
+  ctx.stroke();
+
+  V6.drawGlassCard(ctx, 356, cy - 224, 368, 66, 33, { fill: "rgba(245, 243, 255, 0.96)", border: "rgba(124, 58, 237, 0.45)" });
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#6D28D9";
+  ctx.fillText("双眼差值 Δ ≥ 100°", 540, cy - 182);
+
+  // Definition badge neatly above intro Kaka
+  V6.drawGlassCard(ctx, 112, 1044, 566, 134, 24, { alpha: open, accentTop: "#7C3AED" });
+  ctx.globalAlpha = open; ctx.textAlign = "left";
+  ctx.font = '900 32px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("医学定义：屈光参差", 148, 1102);
+  ctx.font = '700 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#6D28D9";
+  ctx.fillText("两只眼像焦距完全不同的双镜头", 148, 1146);
+  ctx.restore();
+}
+
+/* ---------- S02 HERO: Dual-Channel Optic Fiber Neural Bandwidth Console ---------- */
+function drawNeuralConsole(state) {
+  const t = state.t, p = state.segProg;
+  const shut = V6.smoothstep(0.18, 0.72, p);
+
+  const lEye = [292, 626], rEye = [788, 626];
+  const chiasm = [540, 864];
+  const lCtx = [356, 1140], rCtx = [724, 1140];
+
+  ctx.save();
+  // Translucent Brain Visual Cortex Silhouette Dome at Bottom
+  const bg = ctx.createRadialGradient(540, 1130, 30, 540, 1130, 340);
+  bg.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+  bg.addColorStop(1, "rgba(224, 242, 254, 0.48)");
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = "rgba(2, 132, 199, 0.25)"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(540, 1152, 346, 186, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Left Active Fiber Pathway -> Cortex
+  V6.drawOpticalBeam(ctx, [lEye, [340, 770], [492, 864], lCtx], "2, 132, 199", 0.95, 8, false);
+  // High-speed cyan neural photons streaming to left cortex!
+  for (let i = 0; i < 5; i++) {
+    const u = (t * 0.95 + i * 0.20) % 1;
+    const fx = u < 0.5 ? V6.lerp(lEye[0], 492, u * 2) : V6.lerp(492, lCtx[0], (u - 0.5) * 2);
+    const fy = u < 0.5 ? V6.lerp(lEye[1], 864, u * 2) : V6.lerp(864, lCtx[1], (u - 0.5) * 2);
+    V6.drawGlowDot(ctx, fx, fy, 8, "rgba(14, 165, 233, 1)", 24);
+  }
+
+  // Right Suppressed Fiber Pathway -> Powering DOWN!
+  const rA = V6.lerp(0.82, 0.18, shut);
+  V6.drawOpticalBeam(ctx, [rEye, [740, 770], [588, 864], rCtx], shut > 0.35 ? "148, 163, 184" : "225, 29, 72", rA, V6.lerp(7, 3, shut), shut > 0.35);
+
+  // Optic Chiasm Node Ring
+  ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#7C3AED"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(540, 864, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center"; ctx.font = '800 17px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#6D28D9";
+  ctx.fillText("视交叉", 540, 870);
+
+  // Crimson Circuit Breaker Gate slamming across right nerve!
+  if (shut > 0.08) {
+    V6.drawGlassCard(ctx, 594, 718, 366, 86, 20, {
+      alpha: shut, fill: "rgba(255, 241, 242, 0.96)", border: "rgba(225, 29, 72, 0.55)"
+    });
+    ctx.save(); ctx.globalAlpha = shut;
+    V6.drawCross(ctx, 636, 761, 17, "#E11D48");
+    ctx.textAlign = "left";
+    ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+    ctx.fillText("SUPPRESSED · 主动断闸", 666, 770);
+    ctx.restore();
+  }
+
+  // Top Dual Eye Telemetry Cards
+  V6.drawGlassCard(ctx, 92, 488, 412, 168, 24, { accentTop: "#0284C7" });
+  V6.drawGlassCard(ctx, 576, 488, 412, 168, 24, { accentTop: "#E11D48" });
+  ctx.textAlign = "left";
+  ctx.font = '900 30px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("好眼 · 清晰成像", 128, 550);
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0284C7";
+  ctx.fillText("带宽 100% · 持续主导视物", 128, 602);
+
+  ctx.fillStyle = "#0F172A";
+  ctx.fillText("差眼 · 长期闲置", 612, 550);
+  ctx.fillStyle = "#E11D48";
+  ctx.fillText(`带宽 ${Math.round(V6.lerp(45, 0, shut))}% · 信号被大脑屏蔽`, 612, 602);
+
+  // Cortex Hemisphere Status Chips
+  V6.drawGlassCard(ctx, 210, 1110, 296, 120, 20, { fill: "rgba(240, 249, 255, 0.94)", border: "rgba(2, 132, 199, 0.42)" });
+  ctx.textAlign = "center";
+  ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0369A1";
+  ctx.fillText("左眼皮层 · 活跃", 358, 1162);
+  ctx.font = '700 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0284C7";
+  ctx.fillText("神经发育正常", 358, 1198);
+
+  V6.drawGlassCard(ctx, 574, 1110, 296, 120, 20, { fill: "rgba(255, 241, 242, 0.94)", border: "rgba(225, 29, 72, 0.42)" });
+  ctx.font = '900 24px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#BE123C";
+  ctx.fillText("右眼皮层 · 休眠", 722, 1162);
+  ctx.font = '700 19px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#E11D48";
+  ctx.fillText("视觉神经逐渐退化", 722, 1198);
+  ctx.restore();
+}
+
+/* ---------- S03 AMBLYOPIA HAZARD COMPARISON ---------- */
+function drawAmblyopia(state) {
+  const p = state.segProg;
+  const drop = V6.easeInOutCubic(V6.smoothstep(0.10, 0.72, p));
+
+  // Severity Comparison Card: Ordinary Myopia vs Unilateral Amblyopia
+  V6.drawGlassCard(ctx, 92, 492, 896, 404, 28, { accentTop: "#E11D48" });
+  ctx.save();
+  ctx.font = '800 22px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#64748B";
+  ctx.fillText("危险等级对比 · 为什么比普通近视更可怕？", 136, 548);
+
+  // Ordinary Myopia Bar
+  ctx.font = '900 28px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#0F172A";
+  ctx.fillText("普通近视 · 戴镜即可看清 1.0", 136, 628);
+  ctx.fillStyle = "rgba(2, 132, 199, 0.14)";
+  V6.roundRectPath(ctx, 136, 650, 808, 30, 15); ctx.fill();
+  ctx.fillStyle = "#0284C7";
+  V6.roundRectPath(ctx, 136, 650, 808 * 0.95, 30, 15); ctx.fill();
+
+  // Amblyopia Dropping Ceiling Bar
+  const ceiling = V6.lerp(0.90, 0.38, drop);
+  ctx.fillStyle = "#BE123C";
+  ctx.fillText(`单眼弱视 · 最佳矫正视力持续退化至 ${(ceiling).toFixed(1)}`, 136, 756);
+  ctx.fillStyle = "rgba(225, 29, 72, 0.12)";
+  V6.roundRectPath(ctx, 136, 778, 808, 30, 15); ctx.fill();
+  ctx.fillStyle = "#E11D48";
+  V6.roundRectPath(ctx, 136, 778, 808 * ceiling, 30, 15); ctx.fill();
+  ctx.restore();
+
+  // Stark Bottom Alert Monument
+  V6.drawGlassCard(ctx, 92, 944, 896, 376, 28, {
+    fill: "rgba(255, 241, 242, 0.95)", border: "rgba(225, 29, 72, 0.40)"
+  });
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = '800 23px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#E11D48";
+  ctx.fillText("CLINICAL WARNING · 不可逆损伤", 540, 1020);
+  ctx.font = '900 54px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#9F1239";
+  ctx.fillText("单眼弱视 · 无法自愈", 540, 1114);
+  ctx.font = '700 25px "Noto Sans CJK SC", sans-serif'; ctx.fillStyle = "#334155";
+  ctx.fillText("错过发育期黄金窗口，成年后配再贵的镜片也提不上去！", 540, 1192);
+  ctx.fillStyle = "#059669"; ctx.font = '900 26px "Noto Sans CJK SC", sans-serif';
+  ctx.fillText("唯一正途：尽早精准配镜，重启差眼视觉通路", 540, 1258);
+  ctx.restore();
+}
+
+window.renderFrame = function(state) {
+  const sc = state.scene;
+  ctx.clearRect(0, 0, 1080, 1920);
+  const sMap = { S01_INTRO: 0, S02_NEURAL: 1, S03_AMBLYOPIA: 2, S04_OUTRO: 3 };
+  const idx = sMap[sc] != null ? sMap[sc] : 0;
+  V6.setPillNav(STEPS, idx, { warnIndex: (sc === "S02_NEURAL" || sc === "S03_AMBLYOPIA" ? idx : -1), doneBefore: true });
+
+  if (sc === "S01_INTRO") {
+    V6.setHeader("30 秒读懂 · 屈光参差",
+      '一只眼好、一只眼差？<br>差距 <span class="hl">≥ 100°</span> 就是屈光参差',
+      "家长最容易忽略的儿童视力头号隐患");
+    drawIntro(state);
+    V6.updateChrome(state, { mode: "intro", kwClass: "kw" });
+  } else if (sc === "S02_NEURAL") {
+    V6.setHeader("01 · 眼-脑神经机制",
+      '好眼干活 · 差眼闲置<br>被大脑<span class="hl-warn">主动断闸抑制</span>！',
+      "中枢为了消除模糊干扰，直接切断差眼通道", "warn");
+    drawNeuralConsole(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S03_AMBLYOPIA") {
+    V6.setHeader("02 · 极易形成单眼弱视",
+      '差眼神经持续退化<br>比普通近视<span class="hl-warn">更危险</span>！',
+      "无法自愈，必须精准配镜平衡双眼视力", "warn");
+    drawAmblyopia(state);
+    V6.updateChrome(state, { mode: "science", kwClass: "kw-warn" });
+  } else if (sc === "S04_OUTRO") {
+    V6.updateChrome(state, { mode: "outro" });
+  }
+};
+</script>
+</body>
+</html>
