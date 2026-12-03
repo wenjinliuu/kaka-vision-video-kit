@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP28 · 孩子散瞳验光，真的会伤眼睛吗？ (v7.0 Luminous Apple Studio)</title>
+<link rel="stylesheet" href="../../src/v7_kit/v7_base.css">
+</head>
+<body data-theme="coral-sky">
+<div id="root">
+  <div id="v7-aura-layer"></div>
+  <div class="v7-bg-orb" id="v7-orb-a"></div>
+  <div class="v7-bg-orb" id="v7-orb-b"></div>
+  <div class="v7-bg-orb" id="v7-orb-c"></div>
+
+  <div id="v7-top-bar">
+    <div class="v7-brand-pill"><span class="v7-brand-orb"></span>卡卡视光 · 视光小课堂</div>
+    <div id="v7-progress-pill"></div>
+  </div>
+
+  <div id="v7-header">
+    <div id="v7-eyebrow"></div>
+    <div id="v7-title"></div>
+    <div id="v7-subhead"></div>
+  </div>
+
+  <div id="v7-stage">
+    <div id="v7-art-frame">
+      <img id="v7-art-img" src="" alt="">
+      <div id="v7-art-sheen"></div>
+      <div id="v7-art-vignette"></div>
+    </div>
+  </div>
+
+  <canvas id="fx-canvas" width="1080" height="1920"></canvas>
+  <div id="v7-cards-layer"></div>
+
+  <div id="v7-kaka-host"><img id="v7-kaka-host-img" src="" alt="Teacher Kaka"></div>
+
+  <div id="v7-outro-stage">
+    <img id="v7-outro-bg" src="../../assets/v6_plates/v6_outro_warm.jpg" alt="">
+    <div id="v7-outro-scrim"></div>
+    <div id="v7-outro-lockup">
+      <div class="outro-pill-kicker">KAKA VISION · 科学验光</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">破除散瞳焦虑 · 查清孩子真实度数</div>
+    </div>
+    <div id="v7-outro-cta">
+      <div class="outro-cta-title">不确定孩子该做「快散」还是「慢散」？</div>
+      <div class="outro-cta-note">评论区留下孩子年龄，卡卡老师帮你看</div>
+    </div>
+    <div id="v7-outro-cast"></div>
+    <div id="v7-outro-contact"></div>
+    <div id="v7-outro-kaka-wrap"><img id="v7-outro-kaka-img" src="" alt=""></div>
+  </div>
+
+  <div id="v7-sub-dock">
+    <div class="v7-sub-meta">
+      <span id="v7-sub-badge" class="v7-sub-badge">卡卡老师讲解</span>
+      <span id="v7-eq" class="v7-eq"><span></span><span></span><span></span><span></span></span>
+    </div>
+    <div id="v7-sub-text"></div>
+  </div>
+</div>
+
+<script src="../../src/v7_kit/v7_engine.js"></script>
+<script>
+const fxCanvas = document.getElementById("fx-canvas");
+const fxCtx = fxCanvas.getContext("2d");
+
+const ART_MAP = {
+  drops: "assets/s01_drops_hero.jpg",
+  spring: "assets/s02_ciliary_spring.jpg",
+  wrong: "assets/s03_wrong_glasses.jpg",
+  sand: "assets/s04_fast_slow_sand.jpg",
+  shades: "assets/s05_sunny_shades.jpg",
+};
+
+const SCENES = {
+  S01_HOOK: {
+    step: 0, label: "散瞳真相", eyebrow: "MYTH BUST · 家长最担心的事", tone: "",
+    title: '散瞳验光，真的会<span class="hl">伤眼睛</span>吗？',
+    sub: "规范散瞳不仅不伤眼，更是孩子首次验光的科学保护盾",
+    art: "drops", artH: 600, zoomFrom: 1.02, zoomTo: 1.09, panY1: -10,
+    kwClass: "kw", badgeTone: "",
+    cards: `
+      <div class="v7-float-chip vibrant-emerald" style="left:24px; top:24px;" data-stagger="0.15">
+        <span class="v7-orb-icon sm emerald">✓</span>规范散瞳 · 100% 安全可逆
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-hero-banner" data-stagger="0.22">
+          <div>
+            <div class="v7-card-kicker light">先给家长一颗定心丸</div>
+            <div class="v7-card-title lg light" style="margin-top:4px;">规范散瞳不伤眼，反而保护眼睛</div>
+            <div class="v7-card-desc light" style="margin-top:6px;">暂时放松睫状肌 · 排除假性近视干扰 · 避免配错度数</div>
+          </div>
+          <div class="v7-orb-icon" style="width:62px;height:62px;border-radius:20px;font-size:28px;background:rgba(255,255,255,0.24);box-shadow:none;">✦</div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawSunParticles(ctx, rect, s.t, "255, 214, 150", 14);
+      V7.FX.drawSpecularSweep(ctx, rect, (s.sceneProg * 1.4) % 1);
+      V7.FX.drawFocusReticle(ctx, rect.x + rect.w * 0.5, rect.y + rect.h * 0.54, 72, s.t, "#00A8FF");
+    },
+  },
+  S02_SPRING: {
+    step: 1, label: "底层原理", eyebrow: "OPTICAL PRINCIPLE · 为什么要散瞳", tone: "",
+    title: '帮拧紧的<span class="hl">睫状肌弹簧</span>松绑',
+    sub: "儿童调节力极强，不放松就测不出眼球最真实的屈光度数",
+    art: "spring", artH: 575, zoomFrom: 1.03, zoomTo: 1.10, panX1: 8,
+    kwClass: "kw", badgeTone: "",
+    cards: `
+      <div class="v7-float-chip" style="right:24px; top:24px;" data-stagger="0.18">
+        <span class="v7-orb-icon sm">◎</span>排除「调节痉挛」假象
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-2">
+          <div class="v7-glass-card col glow-coral" data-stagger="0.15">
+            <div class="v7-orb-icon coral">⚡</div>
+            <div class="v7-card-kicker coral">散瞳前 · 肌肉紧绷</div>
+            <div class="v7-card-title">虚高假性近视</div>
+            <div class="v7-card-desc">长期近距离用眼，睫状肌锁死放不开</div>
+          </div>
+          <div class="v7-glass-card col glow-emerald" data-stagger="0.32">
+            <div class="v7-orb-icon emerald">✦</div>
+            <div class="v7-card-kicker emerald">散瞳后 · 彻底松弛</div>
+            <div class="v7-card-title">还原真实度数</div>
+            <div class="v7-card-desc">看清真近视度数与剩余远视储备</div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawScanBeam(ctx, rect, s.sceneProg * 1.15, "#00A8FF", true);
+      V7.FX.drawSunParticles(ctx, rect, s.t, "125, 211, 252", 12);
+    },
+  },
+  S03_SKIP_RISK: {
+    step: 2, label: "跳步风险", eyebrow: "WARNING · 不散瞳的隐蔽代价", tone: "coral",
+    title: '不散瞳直接配镜<br>反而<span class="hl-coral">假近视变真近视</span>',
+    sub: "一旦按虚高数据过矫配镜，眼球会被迫向更深近视发展",
+    art: "wrong", artH: 585, zoomFrom: 1.08, zoomTo: 1.02, panY1: 8,
+    kwClass: "kw-coral", badgeTone: "coral",
+    cards: `
+      <div class="v7-float-chip vibrant-coral" style="left:24px; top:24px;" data-stagger="0.15">
+        <span class="v7-orb-icon sm coral">!</span>过矫配镜才是真伤眼
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-glass-card glow-coral" data-stagger="0.22">
+          <div class="v7-orb-icon coral" style="width:58px;height:58px;border-radius:18px;font-size:26px;">!</div>
+          <div style="flex:1;">
+            <div class="v7-card-kicker coral">危险连锁反应</div>
+            <div class="v7-card-title" style="margin-top:2px;">度数虚高 → 眼镜过矫 → 眼轴被迫拉长</div>
+            <div class="v7-tag-row" style="margin-top:8px;">
+              <span class="v7-mini-pill coral">假性近视被固化</span>
+              <span class="v7-mini-pill amber">看近持续视疲劳</span>
+            </div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawPhotonRays(ctx, rect.x + 80, rect.y + rect.h * 0.5, rect.x + rect.w - 110, rect.y + rect.h * 0.42, 110, 5, s.t, "#FF4D6D");
+    },
+  },
+  S04_FAST_SLOW: {
+    step: 3, label: "快散慢散", eyebrow: "CLINICAL CHOICE · 两种方案对比", tone: "",
+    title: '<span class="hl">快散</span> vs <span class="hl-amber">慢散</span> 怎么选？',
+    sub: "恢复时间与适用人群各不相同，由专业眼科医生面诊决定",
+    art: "sand", artH: 550, zoomFrom: 1.02, zoomTo: 1.08,
+    kwClass: "kw", badgeTone: "",
+    cards: `
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-2">
+          <div class="v7-glass-card col glow-accent" data-stagger="0.14">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="v7-orb-icon">6h</div>
+              <div>
+                <div class="v7-card-kicker">快速散瞳</div>
+                <div class="v7-card-title">6～8 小时恢复</div>
+              </div>
+            </div>
+            <div class="v7-card-desc">适用 ≥ 8 岁常规初查 · 周末做不耽误周一上课</div>
+          </div>
+          <div class="v7-glass-card col glow-amber" data-stagger="0.30">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="v7-orb-icon amber">2w</div>
+              <div>
+                <div class="v7-card-kicker amber">阿托品慢散</div>
+                <div class="v7-card-title">2～3 周恢复</div>
+              </div>
+            </div>
+            <div class="v7-card-desc">适用低龄 / 远视 / 斜视 / 调节痉挛严重儿童</div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawSpecularSweep(ctx, rect, (s.sceneProg * 1.2) % 1);
+      V7.FX.drawSunParticles(ctx, rect, s.t, "255, 224, 130", 14);
+    },
+  },
+  S05_CARE: {
+    step: 4, label: "护理要点", eyebrow: "AFTERCARE · 100% 可逆安心护理", tone: "emerald",
+    title: '怕光、看近模糊<br>记住这 <span class="hl-emerald">2 个小细节</span>',
+    sub: "药效代谢完后瞳孔自然回缩，不留任何后遗症",
+    art: "shades", artH: 575, zoomFrom: 1.02, zoomTo: 1.09, panY1: -8,
+    kwClass: "kw-emerald", badgeTone: "emerald",
+    cards: `
+      <div class="v7-float-chip vibrant-emerald" style="right:24px; top:24px;" data-stagger="0.16">
+        <span class="v7-orb-icon sm emerald">☀</span>药效过后即刻恢复如初
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-2">
+          <div class="v7-glass-card glow-amber" data-stagger="0.18">
+            <div class="v7-orb-icon amber">01</div>
+            <div>
+              <div class="v7-card-title">户外戴墨镜遮阳帽</div>
+              <div class="v7-card-desc">减少强紫外线直晒</div>
+            </div>
+          </div>
+          <div class="v7-glass-card glow-emerald" data-stagger="0.34">
+            <div class="v7-orb-icon emerald">02</div>
+            <div>
+              <div class="v7-card-title">暂避近距电子屏</div>
+              <div class="v7-card-desc">多看远处让双眼休息</div>
+            </div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawSunParticles(ctx, rect, s.t, "255, 232, 160", 16);
+      V7.FX.drawActivityRing(ctx, rect.x + 106, rect.y + 104, 52, V7.easeOutCubic(s.sceneProg * 1.6), "#00B37E", "#00D2B8", "100%", "完全可逆");
+    },
+  },
+};
+
+window.initEpisode = async function (payload) {
+  await V7.init(payload, ART_MAP);
+};
+
+window.renderFrame = function (state) {
+  const sc = SCENES[state.scene];
+  if (!sc) {
+    V7.FX.clear(fxCtx, fxCanvas, false);
+    V7.setProgress(5, 4, "总结答疑", "");
+    V7.updateChrome(state, { mode: "outro", kwClass: "kw" });
+    return;
+  }
+
+  V7.setProgress(5, sc.step, sc.label, sc.tone);
+  V7.setHeader(sc.eyebrow, sc.title, sc.sub, sc.tone);
+  V7.setArtwork(sc.art, {
+    height: sc.artH,
+    prog: state.sceneProg,
+    elapsed: state.sceneElapsed,
+    zoomFrom: sc.zoomFrom,
+    zoomTo: sc.zoomTo,
+    panX1: sc.panX1 || 0,
+    panY1: sc.panY1 || 0,
+    rackFocus: true,
+  });
+  V7.setCards(state.scene, sc.cards, state.sceneElapsed);
+
+  V7.FX.clear(fxCtx, fxCanvas, true);
+  if (sc.fx) {
+    sc.fx(fxCtx, state, V7.getArtRect());
+  }
+  V7.updateChrome(state, { mode: "stage", kwClass: sc.kwClass, badgeTone: sc.badgeTone });
+};
+</script>
+</body>
+</html>

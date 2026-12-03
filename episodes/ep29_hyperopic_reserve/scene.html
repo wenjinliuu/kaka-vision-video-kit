@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP29 · 远视储备告急！3～12岁“眼睛余额”对照表 (v7.0 Luminous Apple Studio)</title>
+<link rel="stylesheet" href="../../src/v7_kit/v7_base.css">
+</head>
+<body data-theme="emerald-sun">
+<div id="root">
+  <div id="v7-aura-layer"></div>
+  <div class="v7-bg-orb" id="v7-orb-a"></div>
+  <div class="v7-bg-orb" id="v7-orb-b"></div>
+  <div class="v7-bg-orb" id="v7-orb-c"></div>
+
+  <div id="v7-top-bar">
+    <div class="v7-brand-pill"><span class="v7-brand-orb"></span>卡卡视光 · 视光小课堂</div>
+    <div id="v7-progress-pill"></div>
+  </div>
+
+  <div id="v7-header">
+    <div id="v7-eyebrow"></div>
+    <div id="v7-title"></div>
+    <div id="v7-subhead"></div>
+  </div>
+
+  <div id="v7-stage">
+    <div id="v7-art-frame">
+      <img id="v7-art-img" src="" alt="">
+      <div id="v7-art-sheen"></div>
+      <div id="v7-art-vignette"></div>
+    </div>
+  </div>
+
+  <canvas id="fx-canvas" width="1080" height="1920"></canvas>
+  <div id="v7-cards-layer"></div>
+
+  <div id="v7-kaka-host"><img id="v7-kaka-host-img" src="" alt="Teacher Kaka"></div>
+
+  <div id="v7-outro-stage">
+    <img id="v7-outro-bg" src="../../assets/v6_plates/v6_outro_mint.jpg" alt="">
+    <div id="v7-outro-scrim"></div>
+    <div id="v7-outro-lockup">
+      <div class="outro-pill-kicker">KAKA VISION · 远视储备</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">守住眼睛天生余额 · 把近视挡在门外</div>
+    </div>
+    <div id="v7-outro-cta">
+      <div class="outro-cta-title">快翻出孩子的检查单，看看余额够不够！</div>
+      <div class="outro-cta-note">评论区留下「年龄 + 远视度数」，免费帮你算</div>
+    </div>
+    <div id="v7-outro-cast"></div>
+    <div id="v7-outro-contact"></div>
+    <div id="v7-outro-kaka-wrap"><img id="v7-outro-kaka-img" src="" alt=""></div>
+  </div>
+
+  <div id="v7-sub-dock">
+    <div class="v7-sub-meta">
+      <span id="v7-sub-badge" class="v7-sub-badge">卡卡老师讲解</span>
+      <span id="v7-eq" class="v7-eq"><span></span><span></span><span></span><span></span></span>
+    </div>
+    <div id="v7-sub-text"></div>
+  </div>
+</div>
+
+<script src="../../src/v7_kit/v7_engine.js"></script>
+<script>
+const fxCanvas = document.getElementById("fx-canvas");
+const fxCtx = fxCanvas.getContext("2d");
+
+const ART_MAP = {
+  bank: "assets/s01_vision_bank.jpg",
+  battery: "assets/s02_battery_drain.jpg",
+  blocks: "assets/s03_age_blocks.jpg",
+  gauge: "assets/s04_red_alert_gauge.jpg",
+  park: "assets/s05_outdoor_park.jpg",
+};
+
+const SCENES = {
+  S01_BANK: {
+    step: 0, label: "视力银行", eyebrow: "VISION BANK · 别只盯视力 1.0", tone: "emerald",
+    title: '视力 1.0 不等于安全<br>核心看<span class="hl-emerald">「远视储备」</span>',
+    sub: "远视储备是孩子出生时自带的防近视“视力存款”",
+    art: "bank", artH: 600, zoomFrom: 1.02, zoomTo: 1.09, panY1: -10,
+    kwClass: "kw-emerald", badgeTone: "emerald",
+    cards: `
+      <div class="v7-float-chip vibrant-emerald" style="left:24px; top:24px;" data-stagger="0.16">
+        <span class="v7-orb-icon sm amber">★</span>天生自带的视力储蓄罐
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-hero-banner emerald" data-stagger="0.22">
+          <div>
+            <div class="v7-card-kicker light">90% 家长容易忽略的隐形指标</div>
+            <div class="v7-card-title lg light" style="margin-top:4px;">远视储备 = 抵御近视的安全缓冲垫</div>
+            <div class="v7-card-desc light" style="margin-top:6px;">余额充足 → 晚近视或不近视 ｜ 余额耗尽 → 迅速近视</div>
+          </div>
+          <div class="v7-stat-num light" style="font-size:44px;">+300°</div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawSunParticles(ctx, rect, s.t, "255, 215, 90", 16);
+      V7.FX.drawSpecularSweep(ctx, rect, (s.sceneProg * 1.3) % 1);
+    },
+  },
+  S02_CONSUMPTION: {
+    step: 1, label: "消耗逻辑", eyebrow: "EYE GROWTH · 不可逆的生理消耗", tone: "",
+    title: '天生 +300° 随成长消耗<br><span class="hl-coral">提前清零</span>就真性近视',
+    sub: "只减不增！熬夜刷屏、过度近距离用眼会疯狂透支余额",
+    art: "battery", artH: 570, zoomFrom: 1.03, zoomTo: 1.09, panX1: 8,
+    kwClass: "kw-amber", badgeTone: "amber",
+    cards: `
+      <div class="v7-float-chip" style="right:24px; top:24px;" data-stagger="0.15">
+        <span class="v7-orb-icon sm amber">↓</span>单向消耗 · 无法充值
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-2">
+          <div class="v7-glass-card col glow-emerald" data-stagger="0.15">
+            <div class="v7-card-kicker emerald">出生起点</div>
+            <div class="v7-stat-num emerald">+300°</div>
+            <div class="v7-card-desc">眼球较短，天生拥有生理性远视余额</div>
+          </div>
+          <div class="v7-glass-card col glow-coral" data-stagger="0.32">
+            <div class="v7-card-kicker coral">提前透支</div>
+            <div class="v7-stat-num coral">0.00 D</div>
+            <div class="v7-card-desc">小学前花光清零，立刻滑向真性近视</div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawScanBeam(ctx, rect, s.sceneProg * 1.1, "#00C896", true);
+      const frac = V7.lerp(0.88, 0.16, V7.easeInOutCubic(s.sceneProg));
+      V7.FX.drawActivityRing(ctx, rect.x + 106, rect.y + 106, 52, frac, frac > 0.35 ? "#00B37E" : "#FF3B6B", "#FFB800", `${Math.round(frac * 300)}°`, "剩余储备");
+    },
+  },
+  S03_LADDER: {
+    step: 2, label: "年龄对照", eyebrow: "GOLDEN BENCHMARK · 建议截图保存", tone: "emerald",
+    title: '3～12 岁<span class="hl-emerald">黄金余额</span>对照表',
+    sub: "散瞳验光后的球镜正值（+D），对照年龄一眼看清达不达标",
+    art: "blocks", artH: 495, zoomFrom: 1.02, zoomTo: 1.07,
+    kwClass: "kw-emerald", badgeTone: "emerald",
+    cards: `
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-4">
+          <div class="v7-glass-card center glow-emerald" style="padding:18px 10px;" data-stagger="0.08">
+            <div class="v7-age-pill emerald">3 岁</div>
+            <div class="v7-stat-num emerald" style="font-size:27px;">+200~250°</div>
+            <div class="v7-card-desc" style="font-size:15px;">储蓄丰厚</div>
+          </div>
+          <div class="v7-glass-card center glow-accent" style="padding:18px 10px;" data-stagger="0.20">
+            <div class="v7-age-pill">6 岁</div>
+            <div class="v7-stat-num" style="font-size:27px;">+125~150°</div>
+            <div class="v7-card-desc" style="font-size:15px;">入学底线</div>
+          </div>
+          <div class="v7-glass-card center glow-amber" style="padding:18px 10px;" data-stagger="0.32">
+            <div class="v7-age-pill amber">8 岁</div>
+            <div class="v7-stat-num amber" style="font-size:27px;">+75~100°</div>
+            <div class="v7-card-desc" style="font-size:15px;">稳步过渡</div>
+          </div>
+          <div class="v7-glass-card center glow-coral" style="padding:18px 10px;" data-stagger="0.44">
+            <div class="v7-age-pill coral">10 岁</div>
+            <div class="v7-stat-num coral" style="font-size:27px;">≥ +50°</div>
+            <div class="v7-card-desc" style="font-size:15px;">安全底线</div>
+          </div>
+        </div>
+        <div class="v7-glass-card" style="padding:16px 24px;" data-stagger="0.54">
+          <div class="v7-orb-icon sm emerald">✓</div>
+          <div class="v7-card-desc" style="font-size:19px;color:#0B1221;font-weight:800;">数值对照标准为「散瞳后验光度数」，普通电脑小票误差较大</div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawSpecularSweep(ctx, rect, (s.sceneProg * 1.1) % 1);
+      V7.FX.drawSunParticles(ctx, rect, s.t, "255, 235, 160", 12);
+    },
+  },
+  S04_ALERT: {
+    step: 3, label: "预警红线", eyebrow: "RED ALERT · 近视倒计时信号", tone: "coral",
+    title: '学龄低年级 <span class="hl-coral">≤ +50°</span><br>说明余额已严重告急！',
+    sub: "哪怕此刻视力表仍能看到 1.0，也必须立刻启动干预",
+    art: "gauge", artH: 585, zoomFrom: 1.08, zoomTo: 1.02,
+    kwClass: "kw-coral", badgeTone: "coral",
+    cards: `
+      <div class="v7-float-chip vibrant-coral" style="left:24px; top:24px;" data-stagger="0.16">
+        <span class="v7-orb-icon sm coral">!</span>余额预警红线 · +0.50 D
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-hero-banner coral" data-stagger="0.24">
+          <div>
+            <div class="v7-card-kicker light">别等看不清黑板才后悔</div>
+            <div class="v7-card-title lg light" style="margin-top:4px;">储备不足 50° = 进入近视倒计时</div>
+            <div class="v7-card-desc light" style="margin-top:6px;">立即缩短复查周期至 3 个月 · 紧盯眼轴年增速</div>
+          </div>
+          <div class="v7-stat-num light" style="font-size:40px;">≤50°</div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawFocusReticle(ctx, rect.x + rect.w * 0.5, rect.y + rect.h * 0.52, 82, s.t, "#FF3B6B");
+    },
+  },
+  S05_PROTECT: {
+    step: 4, label: "保卫方案", eyebrow: "ACTION PLAN · 3 招省着花余额", tone: "emerald",
+    title: '做好这 <span class="hl-emerald">3 件事</span><br>稳稳拉长防近视护城河',
+    sub: "省着花，才能让孩子晚近视、甚至不近视",
+    art: "park", artH: 550, zoomFrom: 1.02, zoomTo: 1.10, panY1: -10,
+    kwClass: "kw-emerald", badgeTone: "emerald",
+    cards: `
+      <div class="v7-float-chip vibrant-amber" style="right:24px; top:24px;" data-stagger="0.14">
+        <span class="v7-orb-icon sm amber">☀</span>自然光是最强免费护眼药
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-3">
+          <div class="v7-glass-card col glow-amber" style="padding:18px;" data-stagger="0.12">
+            <div class="v7-orb-icon amber">2h</div>
+            <div class="v7-card-title" style="font-size:22px;">白天户外 2 小时</div>
+            <div class="v7-card-desc" style="font-size:16px;">刺激多巴胺分泌，显著延缓眼轴拉长</div>
+          </div>
+          <div class="v7-glass-card col glow-emerald" style="padding:18px;" data-stagger="0.26">
+            <div class="v7-orb-icon emerald">20</div>
+            <div class="v7-card-title" style="font-size:22px;">20-20-20 法则</div>
+            <div class="v7-card-desc" style="font-size:16px;">近看 20 分钟远眺 6 米外 20 秒</div>
+          </div>
+          <div class="v7-glass-card col glow-accent" style="padding:18px;" data-stagger="0.40">
+            <div class="v7-orb-icon">6m</div>
+            <div class="v7-card-title" style="font-size:22px;">每半年建档案</div>
+            <div class="v7-card-desc" style="font-size:16px;">跟踪眼轴 + 曲率 + 远视余额曲线</div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawSunParticles(ctx, rect, s.t, "255, 236, 150", 18);
+      V7.FX.drawSpecularSweep(ctx, rect, (s.sceneProg * 1.3) % 1);
+    },
+  },
+};
+
+window.initEpisode = async function (payload) {
+  await V7.init(payload, ART_MAP);
+};
+
+window.renderFrame = function (state) {
+  const sc = SCENES[state.scene];
+  if (!sc) {
+    V7.FX.clear(fxCtx, fxCanvas, false);
+    V7.setProgress(5, 4, "互动测算", "emerald");
+    V7.updateChrome(state, { mode: "outro", kwClass: "kw-emerald" });
+    return;
+  }
+
+  V7.setProgress(5, sc.step, sc.label, sc.tone);
+  V7.setHeader(sc.eyebrow, sc.title, sc.sub, sc.tone);
+  V7.setArtwork(sc.art, {
+    height: sc.artH,
+    prog: state.sceneProg,
+    elapsed: state.sceneElapsed,
+    zoomFrom: sc.zoomFrom,
+    zoomTo: sc.zoomTo,
+    panX1: sc.panX1 || 0,
+    panY1: sc.panY1 || 0,
+    rackFocus: true,
+  });
+  V7.setCards(state.scene, sc.cards, state.sceneElapsed);
+
+  V7.FX.clear(fxCtx, fxCanvas, true);
+  if (sc.fx) {
+    sc.fx(fxCtx, state, V7.getArtRect());
+  }
+  V7.updateChrome(state, { mode: "stage", kwClass: sc.kwClass, badgeTone: sc.badgeTone });
+};
+</script>
+</body>
+</html>

@@ -1,11 +1,18 @@
 ---
 name: kaka-vision-producer
-description: End-to-end production workflow for 卡卡老师《视光小课堂》 1080x1920 30fps editorial medical short videos (Kaka Vision Video Kit v5.0). Use when creating, updating, or auditing new episodes (EP05+).
+description: End-to-end production workflow for 卡卡老师《视光小课堂》 1080x1920 30fps editorial medical short videos (Kaka Vision Video Kit v7.0 Luminous Apple Studio × Editorial 3D). Use when creating, updating, or auditing new episodes (EP27+).
 ---
 
-# Kaka Vision Video Producer (v5.0 Pixar / Apple Health 3D Art + 2.5D Cinema)
+# Kaka Vision Video Producer (v7.0 Luminous Apple Studio × Editorial 3D)
 
-Standard operating workflow for producing cinema-grade 1080×1920 @ 30fps vertical optometry science short videos in `kaka-vision-video-kit` using **Pixar / Apple Health Octane-grade 3D artworks + smooth 2.5D camera motion + live HTML5 Canvas optical FX + sunlit energetic palettes + lip-synced half-body & animated-mouth circular Teacher Kaka**.
+Standard operating workflow for producing 1080×1920 @ 30fps vertical optometry science short videos in `kaka-vision-video-kit` using **high-density cohesive Pixar / Octane 3D AI illustrations (zero AI video unless explicitly enabled) + vibrant sunlit multi-color Apple mesh gradients + Liquid Glass / Bento floating UI (`src/v7_kit/`) + live HTML5 Canvas optical FX + always-on half-body lip-synced Teacher Kaka & grounded sunlit studio outro**.
+
+## 0. v7.0 Mandatory Visual Upgrades (Supersedes v5/v6 Flat Cards)
+- **Use `src/v7_kit/v7_base.css` + `src/v7_kit/v7_engine.js`**:
+  - **High-Vibrancy Color Harmonies**: Every episode picks a joyful, energetic sunlit mesh palette (`cobalt-coral`, `coral-sky`, `emerald-sun`, `violet-aqua`, `amber-cobalt`, `sapphire-berry`) with vivid jewel-toned gradient text accents — NEVER flat dull hospital gray or washed-out beige.
+  - **Refined Apple Liquid Glass UI (ZERO Old/Tacky Popups)**: NEVER use thick 4px colored top borders (`accentTop`), NEVER use pink/red flat bordered alert strips, NEVER use clunky `×`/`✓` rectangle badges. Use translucent layered Liquid Glass squircles (`border-radius: 28px`, subtle inner specular rim + soft tinted glow), 3D-lit gradient orb medallions (`.v7-orb-icon`), saturated Apple Keynote gradient hero banners (`.v7-hero-banner`), and VisionOS floating corner pills (`.v7-float-chip`).
+  - **Maximum Cohesive AI 3D Image Density**: Generate a bespoke 4:3 Pixar/Octane sunlit 3D studio illustration for EVERY visual beat (1 fresh image every 8–12s, zero text/letters/icons inside generated images) displayed prominently inside `#v7-art-frame` with 2.5D Ken Burns camera motion + live Canvas optical FX (`V7.FX.*`). Keep AI video disabled unless explicitly requested.
+  - **Target Short-Video Length**: Unless the user supplies a long detailed handbook script, keep original episodes crisp at **~50–78 seconds** (5 visual beats + grounded outro).
 
 ## 1. Locked Voice & Audio Baseline (方案 01 · 活力眼科小姐姐)
 

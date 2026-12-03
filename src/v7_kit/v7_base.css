@@ -1,0 +1,990 @@
+/* ==========================================================================
+   Kaka Vision Video Kit v7.0 — Luminous Apple Studio × Editorial 3D Design System
+   9:16 Vertical (1080 × 1920 @ 30fps) · High-Vibrancy Mesh Canvas + Liquid Glass UI
+   ========================================================================== */
+
+:root {
+  /* Default Theme: Electric Cobalt × Sunset Coral × Fresh Mint */
+  --bg-base: #F9FBFF;
+  --orb-1: rgba(0, 148, 255, 0.24);
+  --orb-2: rgba(0, 212, 170, 0.22);
+  --orb-3: rgba(255, 112, 88, 0.18);
+  --orb-4: rgba(130, 92, 255, 0.14);
+
+  --ink: #0B1221;
+  --ink-2: #334155;
+  --muted: #64748B;
+
+  --accent: #007AFF;
+  --accent-2: #00B4D8;
+  --accent-grad: linear-gradient(135deg, #007AFF 0%, #00C2FF 100%);
+  --accent-soft: rgba(0, 122, 255, 0.11);
+  --accent-glow: rgba(0, 122, 255, 0.24);
+
+  --coral: #FF3B6B;
+  --coral-grad: linear-gradient(135deg, #FF3B6B 0%, #FF7A45 100%);
+  --coral-soft: rgba(255, 59, 107, 0.11);
+  --coral-glow: rgba(255, 59, 107, 0.24);
+
+  --emerald: #00B37E;
+  --emerald-grad: linear-gradient(135deg, #00B37E 0%, #10D9A0 100%);
+  --emerald-soft: rgba(0, 179, 126, 0.11);
+  --emerald-glow: rgba(0, 179, 126, 0.22);
+
+  --amber: #FF8A00;
+  --amber-grad: linear-gradient(135deg, #FF7A00 0%, #FFB800 100%);
+  --amber-soft: rgba(255, 138, 0, 0.12);
+  --amber-glow: rgba(255, 138, 0, 0.24);
+
+  --violet: #7048E8;
+  --violet-grad: linear-gradient(135deg, #7048E8 0%, #B15EFF 100%);
+  --violet-soft: rgba(112, 72, 232, 0.11);
+  --violet-glow: rgba(112, 72, 232, 0.22);
+
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-strong: rgba(255, 255, 255, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.95);
+  --glass-ring: rgba(15, 23, 42, 0.055);
+
+  --shadow-glass:
+    0 20px 50px -12px rgba(15, 23, 42, 0.09),
+    0 4px 16px -4px rgba(15, 23, 42, 0.045),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+  --shadow-art:
+    0 28px 64px -16px rgba(15, 23, 42, 0.14),
+    0 8px 24px -6px rgba(0, 122, 255, 0.09),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+  --shadow-pill:
+    0 14px 34px -8px var(--accent-glow),
+    0 4px 12px -2px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* ==================== 6 VIBRANT EPISODE COLOR HARMONIES ==================== */
+body[data-theme="cobalt-coral"] {
+  --bg-base: #F8FBFF;
+  --orb-1: rgba(0, 132, 255, 0.26);
+  --orb-2: rgba(0, 214, 178, 0.24);
+  --orb-3: rgba(255, 92, 118, 0.20);
+  --orb-4: rgba(255, 184, 0, 0.16);
+  --accent: #007AFF;
+  --accent-2: #00C2FF;
+  --accent-grad: linear-gradient(135deg, #007AFF 0%, #00C2FF 100%);
+  --accent-soft: rgba(0, 122, 255, 0.11);
+  --accent-glow: rgba(0, 122, 255, 0.28);
+}
+
+body[data-theme="coral-sky"] {
+  --bg-base: #FFFBF8;
+  --orb-1: rgba(255, 107, 74, 0.25);
+  --orb-2: rgba(0, 178, 255, 0.25);
+  --orb-3: rgba(255, 196, 0, 0.22);
+  --orb-4: rgba(255, 77, 136, 0.16);
+  --accent: #FF5733;
+  --accent-2: #00A8FF;
+  --accent-grad: linear-gradient(135deg, #FF4D4D 0%, #FF8C3B 100%);
+  --accent-soft: rgba(255, 87, 51, 0.11);
+  --accent-glow: rgba(255, 87, 51, 0.28);
+}
+
+body[data-theme="emerald-sun"] {
+  --bg-base: #F7FDFB;
+  --orb-1: rgba(0, 208, 148, 0.26);
+  --orb-2: rgba(255, 188, 0, 0.26);
+  --orb-3: rgba(0, 194, 255, 0.20);
+  --orb-4: rgba(74, 222, 128, 0.18);
+  --accent: #00B37E;
+  --accent-2: #00C7BE;
+  --accent-grad: linear-gradient(135deg, #00B37E 0%, #00D2B8 100%);
+  --accent-soft: rgba(0, 179, 126, 0.11);
+  --accent-glow: rgba(0, 179, 126, 0.28);
+}
+
+body[data-theme="violet-aqua"] {
+  --bg-base: #FAF9FF;
+  --orb-1: rgba(124, 77, 255, 0.25);
+  --orb-2: rgba(0, 200, 232, 0.25);
+  --orb-3: rgba(255, 79, 148, 0.19);
+  --orb-4: rgba(56, 189, 248, 0.18);
+  --accent: #6E49F2;
+  --accent-2: #00B4D8;
+  --accent-grad: linear-gradient(135deg, #6E49F2 0%, #A855F7 100%);
+  --accent-soft: rgba(110, 73, 242, 0.11);
+  --accent-glow: rgba(110, 73, 242, 0.28);
+}
+
+body[data-theme="amber-cobalt"] {
+  --bg-base: #FFFDF7;
+  --orb-1: rgba(255, 149, 0, 0.26);
+  --orb-2: rgba(0, 122, 255, 0.22);
+  --orb-3: rgba(255, 214, 10, 0.24);
+  --orb-4: rgba(0, 204, 168, 0.18);
+  --accent: #F97316;
+  --accent-2: #007AFF;
+  --accent-grad: linear-gradient(135deg, #FF6B00 0%, #FFB300 100%);
+  --accent-soft: rgba(249, 115, 22, 0.12);
+  --accent-glow: rgba(249, 115, 22, 0.28);
+}
+
+body[data-theme="sapphire-berry"] {
+  --bg-base: #F8FAFF;
+  --orb-1: rgba(10, 132, 255, 0.27);
+  --orb-2: rgba(255, 45, 85, 0.21);
+  --orb-3: rgba(0, 210, 160, 0.22);
+  --orb-4: rgba(139, 92, 246, 0.18);
+  --accent: #0A84FF;
+  --accent-2: #FF2D55;
+  --accent-grad: linear-gradient(135deg, #0A84FF 0%, #4F46E5 100%);
+  --accent-soft: rgba(10, 132, 255, 0.11);
+  --accent-glow: rgba(10, 132, 255, 0.28);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg-base);
+  color: var(--ink);
+  font-family: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "SF Pro Display", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== LUMINOUS VIBRANT MESH CANVAS ==================== */
+#root {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+#v7-aura-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 760px 660px at 10% 6%, var(--orb-1) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(ellipse 720px 660px at 94% 24%, var(--orb-2) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(ellipse 780px 680px at 8% 72%, var(--orb-3) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(ellipse 740px 640px at 90% 92%, var(--orb-4) 0%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0.52) 100%);
+}
+
+/* Subtle animated floating luminous glass orbs in background (GPU/CPU-instant radial gradients) */
+.v7-bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.72;
+  will-change: transform;
+}
+#v7-orb-a {
+  width: 660px; height: 660px; left: -180px; top: 220px;
+  background: radial-gradient(circle at center, var(--orb-1) 0%, rgba(255, 255, 255, 0) 68%);
+}
+#v7-orb-b {
+  width: 680px; height: 680px; right: -200px; top: 660px;
+  background: radial-gradient(circle at center, var(--orb-2) 0%, rgba(255, 255, 255, 0) 68%);
+}
+#v7-orb-c {
+  width: 640px; height: 640px; left: 80px; bottom: 160px;
+  background: radial-gradient(circle at center, var(--orb-3) 0%, rgba(255, 255, 255, 0) 68%);
+}
+
+/* ==================== APPLE DYNAMIC TOP BAR ==================== */
+#v7-top-bar {
+  position: absolute;
+  top: 136px;
+  left: 88px;
+  right: 88px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.v7-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 20px 9px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.v7-brand-orb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  box-shadow: 0 0 12px var(--accent-glow), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+#v7-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.v7-prog-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v7-prog-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.14);
+}
+.v7-prog-dot.done {
+  background: var(--emerald);
+  opacity: 0.72;
+}
+.v7-prog-dot.active {
+  width: 24px;
+  background: var(--accent-grad);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.v7-prog-dot.active.coral {
+  background: var(--coral-grad);
+  box-shadow: 0 0 10px var(--coral-glow);
+}
+.v7-prog-label {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* ==================== APPLE KEYNOTE EDITORIAL HEADER ==================== */
+#v7-header {
+  position: absolute;
+  top: 192px;
+  left: 88px;
+  right: 88px;
+  z-index: 32;
+  pointer-events: none;
+}
+
+#v7-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 12px -4px var(--accent-glow);
+}
+#v7-eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#v7-eyebrow.coral {
+  background: var(--coral-soft);
+  color: var(--coral);
+  box-shadow: 0 4px 12px -4px var(--coral-glow);
+}
+#v7-eyebrow.emerald {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  box-shadow: 0 4px 12px -4px var(--emerald-glow);
+}
+#v7-eyebrow.amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+  box-shadow: 0 4px 12px -4px var(--amber-glow);
+}
+#v7-eyebrow.violet {
+  background: var(--violet-soft);
+  color: var(--violet);
+  box-shadow: 0 4px 12px -4px var(--violet-glow);
+}
+
+#v7-title {
+  font-size: 47px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+#v7-title .hl {
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#v7-title .hl-coral {
+  background: var(--coral-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#v7-title .hl-emerald {
+  background: var(--emerald-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#v7-title .hl-amber {
+  background: var(--amber-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#v7-title .hl-violet {
+  background: var(--violet-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#v7-subhead {
+  margin-top: 6px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+/* ==================== MAIN HERO STAGE (AI 3D ART + LIVE FX + LIQUID GLASS) ==================== */
+#v7-stage {
+  position: absolute;
+  top: 404px;
+  left: 88px;
+  width: 904px;
+  height: 856px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* Squircle AI 3D Hero Illustration Frame */
+#v7-art-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 904px;
+  height: 590px;
+  border-radius: 38px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-art);
+  border: 2px solid rgba(255, 255, 255, 0.94);
+  transform-origin: 50% 50%;
+}
+
+#v7-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, filter;
+}
+
+/* Soft luminous specular glass rim & gentle diagonal light sheen on artwork */
+#v7-art-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+  background: linear-gradient(125deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.0) 34%,
+    rgba(255, 255, 255, 0.0) 76%,
+    rgba(255, 255, 255, 0.14) 100%);
+}
+
+/* Optional subtle bottom gradient veil inside art frame for floating corner chips */
+#v7-art-vignette {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 130px;
+  background: linear-gradient(180deg, rgba(11, 18, 33, 0) 0%, rgba(11, 18, 33, 0.18) 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Live 1080×1920 Optical Motion Graphics Canvas (positioned full-screen over art & stage) */
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  z-index: 26;
+  pointer-events: none;
+}
+
+/* ==================== APPLE LIQUID GLASS FLOATING UI COMPONENTS ==================== */
+#v7-cards-layer {
+  position: absolute;
+  top: 404px;
+  left: 88px;
+  width: 904px;
+  height: 856px;
+  z-index: 28;
+  pointer-events: none;
+}
+
+/* Floating VisionOS Corner Badge inside/overlapping Art Frame */
+.v7-float-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px 11px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.93);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 16px 36px -8px rgba(15, 23, 42, 0.14),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.v7-float-chip.vibrant {
+  background: var(--accent-grad);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-pill);
+}
+.v7-float-chip.vibrant-coral {
+  background: var(--coral-grad);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #FFFFFF;
+  box-shadow: 0 14px 34px -8px var(--coral-glow), inset 0 1px 0 rgba(255,255,255,0.42);
+}
+.v7-float-chip.vibrant-emerald {
+  background: var(--emerald-grad);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #FFFFFF;
+  box-shadow: 0 14px 34px -8px var(--emerald-glow), inset 0 1px 0 rgba(255,255,255,0.42);
+}
+.v7-float-chip.vibrant-amber {
+  background: var(--amber-grad);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #FFFFFF;
+  box-shadow: 0 14px 34px -8px var(--amber-glow), inset 0 1px 0 rgba(255,255,255,0.42);
+}
+.v7-float-chip.vibrant-violet {
+  background: var(--violet-grad);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #FFFFFF;
+  box-shadow: 0 14px 34px -8px var(--violet-glow), inset 0 1px 0 rgba(255,255,255,0.42);
+}
+
+/* 3D-Lit Mini Gradient Glass Medallion Icon (NO old flat check/cross badges!) */
+.v7-orb-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: #FFFFFF;
+  background: var(--accent-grad);
+  box-shadow:
+    0 8px 18px -4px var(--accent-glow),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+}
+.v7-orb-icon.sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+.v7-orb-icon.coral {
+  background: var(--coral-grad);
+  box-shadow: 0 8px 18px -4px var(--coral-glow), inset 0 1.5px 1px rgba(255,255,255,0.55);
+}
+.v7-orb-icon.emerald {
+  background: var(--emerald-grad);
+  box-shadow: 0 8px 18px -4px var(--emerald-glow), inset 0 1.5px 1px rgba(255,255,255,0.55);
+}
+.v7-orb-icon.amber {
+  background: var(--amber-grad);
+  box-shadow: 0 8px 18px -4px var(--amber-glow), inset 0 1.5px 1px rgba(255,255,255,0.55);
+}
+.v7-orb-icon.violet {
+  background: var(--violet-grad);
+  box-shadow: 0 8px 18px -4px var(--violet-glow), inset 0 1.5px 1px rgba(255,255,255,0.55);
+}
+
+/* Crisp capsule badge for 2-3 char labels like 3岁 / 10岁 */
+.v7-age-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 15px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #FFFFFF;
+  background: var(--accent-grad);
+  box-shadow: 0 6px 14px -4px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.v7-age-pill.emerald { background: var(--emerald-grad); box-shadow: 0 6px 14px -4px var(--emerald-glow); }
+.v7-age-pill.amber   { background: var(--amber-grad);   box-shadow: 0 6px 14px -4px var(--amber-glow); }
+.v7-age-pill.coral   { background: var(--coral-grad);   box-shadow: 0 6px 14px -4px var(--coral-glow); }
+.v7-age-pill.violet  { background: var(--violet-grad);  box-shadow: 0 6px 14px -4px var(--violet-glow); }
+
+/* Bento Deck Container directly below Art Frame */
+.v7-bento-deck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v7-bento-row {
+  display: grid;
+  gap: 14px;
+}
+.v7-bento-row.cols-2 { grid-template-columns: 1fr 1fr; }
+.v7-bento-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.v7-bento-row.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+/* Apple Liquid Glass Bento Card — NO thick colored borders, pure specular depth! */
+.v7-glass-card {
+  position: relative;
+  padding: 20px 22px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+}
+.v7-glass-card.col {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.v7-glass-card.center {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+/* Soft radiant interior corner glow on highlighted bento cards (zero CPU blur) */
+.v7-glass-card.glow-accent::after,
+.v7-glass-card.glow-coral::after,
+.v7-glass-card.glow-emerald::after,
+.v7-glass-card.glow-amber::after,
+.v7-glass-card.glow-violet::after {
+  content: "";
+  position: absolute;
+  right: -64px;
+  top: -64px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  opacity: 0.24;
+  pointer-events: none;
+}
+.v7-glass-card.glow-accent::after  { background: radial-gradient(circle at center, var(--accent) 0%, rgba(255,255,255,0) 68%); }
+.v7-glass-card.glow-coral::after   { background: radial-gradient(circle at center, var(--coral) 0%, rgba(255,255,255,0) 68%); }
+.v7-glass-card.glow-emerald::after { background: radial-gradient(circle at center, var(--emerald) 0%, rgba(255,255,255,0) 68%); }
+.v7-glass-card.glow-amber::after   { background: radial-gradient(circle at center, var(--amber) 0%, rgba(255,255,255,0) 68%); }
+.v7-glass-card.glow-violet::after  { background: radial-gradient(circle at center, var(--violet) 0%, rgba(255,255,255,0) 68%); }
+
+/* Saturated Vibrant Hero Gradient Bento Banner (Apple Keynote Focal Callout!) */
+.v7-hero-banner {
+  position: relative;
+  padding: 22px 26px;
+  border-radius: 28px;
+  background: var(--accent-grad);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-pill);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  overflow: hidden;
+}
+.v7-hero-banner::before {
+  content: "";
+  position: absolute;
+  left: -10%; top: -55%;
+  width: 70%; height: 140%;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 70%);
+  pointer-events: none;
+}
+.v7-hero-banner.coral {
+  background: var(--coral-grad);
+  box-shadow: 0 16px 38px -8px var(--coral-glow), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.v7-hero-banner.emerald {
+  background: var(--emerald-grad);
+  box-shadow: 0 16px 38px -8px var(--emerald-glow), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.v7-hero-banner.amber {
+  background: var(--amber-grad);
+  box-shadow: 0 16px 38px -8px var(--amber-glow), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.v7-hero-banner.violet {
+  background: var(--violet-grad);
+  box-shadow: 0 16px 38px -8px var(--violet-glow), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+
+.v7-card-kicker {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.v7-card-kicker.coral   { color: var(--coral); }
+.v7-card-kicker.emerald { color: var(--emerald); }
+.v7-card-kicker.amber   { color: var(--amber); }
+.v7-card-kicker.violet  { color: var(--violet); }
+.v7-card-kicker.light   { color: rgba(255, 255, 255, 0.86); }
+
+.v7-card-title {
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1.24;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+.v7-card-title.lg { font-size: 31px; }
+.v7-card-title.light { color: #FFFFFF; }
+
+.v7-card-desc {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink-2);
+}
+.v7-card-desc.light { color: rgba(255, 255, 255, 0.90); }
+
+.v7-stat-num {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.v7-stat-num.coral   { background: var(--coral-grad);   -webkit-background-clip: text; background-clip: text; color: transparent; }
+.v7-stat-num.emerald { background: var(--emerald-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.v7-stat-num.amber   { background: var(--amber-grad);   -webkit-background-clip: text; background-clip: text; color: transparent; }
+.v7-stat-num.violet  { background: var(--violet-grad);  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.v7-stat-num.light   { background: none; color: #FFFFFF; }
+
+/* Sleek inline tag pills inside cards */
+.v7-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.v7-mini-pill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 800;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.v7-mini-pill.coral   { background: var(--coral-soft); color: var(--coral); }
+.v7-mini-pill.emerald { background: var(--emerald-soft); color: var(--emerald); }
+.v7-mini-pill.amber   { background: var(--amber-soft); color: var(--amber); }
+.v7-mini-pill.violet  { background: var(--violet-soft); color: var(--violet); }
+.v7-mini-pill.glass   { background: rgba(255, 255, 255, 0.24); color: #FFFFFF; }
+
+/* ==================== LIQUID GLASS SUBTITLE DOCK + ALWAYS-ON TEACHER KAKA ==================== */
+#v7-sub-dock {
+  position: absolute;
+  left: 88px;
+  right: 432px;
+  top: 1364px;
+  min-height: 214px;
+  z-index: 38;
+  padding: 20px 26px 22px 26px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 20px 46px -12px rgba(15, 23, 42, 0.10),
+    0 6px 18px -6px var(--accent-glow),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.v7-sub-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v7-sub-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-grad);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 4px 12px -2px var(--accent-glow);
+}
+.v7-sub-badge.coral {
+  background: var(--coral-grad);
+  box-shadow: 0 4px 12px -2px var(--coral-glow);
+}
+.v7-sub-badge.emerald {
+  background: var(--emerald-grad);
+  box-shadow: 0 4px 12px -2px var(--emerald-glow);
+}
+.v7-sub-badge.amber {
+  background: var(--amber-grad);
+  box-shadow: 0 4px 12px -2px var(--amber-glow);
+}
+.v7-sub-badge.violet {
+  background: var(--violet-grad);
+  box-shadow: 0 4px 12px -2px var(--violet-glow);
+}
+
+/* Live audio-reactive mini equalizer bars inside subtitle dock */
+.v7-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 15px;
+}
+.v7-eq span {
+  display: block;
+  width: 3.5px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+#v7-sub-text {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.42;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+}
+#v7-sub-text .kw { color: var(--accent); font-weight: 900; }
+#v7-sub-text .kw-coral { color: var(--coral); font-weight: 900; }
+#v7-sub-text .kw-emerald { color: var(--emerald); font-weight: 900; }
+#v7-sub-text .kw-amber { color: var(--amber); font-weight: 900; }
+#v7-sub-text .kw-violet { color: var(--violet); font-weight: 900; }
+
+/* Outro floating centered luminous subtitle below Teacher Kaka's sneakers */
+#v7-sub-dock.outro-mode {
+  left: 88px;
+  right: 88px;
+  top: 1536px;
+  min-height: 78px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  align-items: center;
+  text-align: center;
+}
+#v7-sub-dock.outro-mode .v7-sub-meta { display: none; }
+#v7-sub-dock.outro-mode #v7-sub-text { font-size: 26px; line-height: 1.32; }
+
+/* Always-On Half-Body Teacher Kaka (bottom-right) */
+#v7-kaka-host {
+  position: absolute;
+  right: 68px;
+  top: 1272px;
+  width: 350px;
+  height: 348px;
+  z-index: 36;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+}
+#v7-kaka-host-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform-origin: 50% 72%;
+  filter: drop-shadow(0 18px 34px rgba(15, 23, 42, 0.14));
+}
+
+/* ==================== GROUNDED SUNLIT FULL-BODY OUTRO ==================== */
+#v7-outro-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  opacity: 0;
+  pointer-events: none;
+}
+#v7-outro-bg {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  object-fit: cover;
+}
+#v7-outro-scrim {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 680px;
+  background: linear-gradient(180deg,
+    rgba(252, 253, 255, 0.90) 0%,
+    rgba(252, 253, 255, 0.56) 58%,
+    rgba(252, 253, 255, 0) 100%);
+}
+#v7-outro-lockup {
+  position: absolute;
+  top: 210px;
+  left: 88px;
+  right: 88px;
+  text-align: center;
+}
+.outro-pill-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 20px;
+  border-radius: 999px;
+  background: var(--accent-grad);
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  box-shadow: var(--shadow-pill);
+  margin-bottom: 16px;
+}
+.outro-h1 {
+  font-size: 62px;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.outro-sub {
+  margin-top: 10px;
+  font-size: 25px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+#v7-outro-cta {
+  position: absolute;
+  left: 88px;
+  right: 88px;
+  top: 434px;
+  padding: 26px 32px;
+  border-radius: 32px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow: var(--shadow-glass);
+}
+.outro-cta-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.38;
+}
+.outro-cta-note {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* Grounded Dual-Layer Floor Contact + Directional Window Sunlight Shadow (feet @ Y=1494) */
+#v7-outro-cast {
+  position: absolute;
+  left: 446px;
+  top: 1484px;
+  width: 376px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(92, 74, 52, 0.24) 0%, rgba(92, 74, 52, 0.10) 48%, rgba(92, 74, 52, 0) 76%);
+  transform: skewX(-28deg);
+}
+#v7-outro-contact {
+  position: absolute;
+  left: 540px;
+  top: 1488px;
+  width: 236px;
+  height: 24px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(64, 50, 36, 0.34) 0%, rgba(64, 50, 36, 0.14) 50%, rgba(64, 50, 36, 0) 76%);
+}
+#v7-outro-kaka-wrap {
+  position: absolute;
+  left: 50%;
+  top: 726px;
+  width: 512px;
+  transform: translateX(-50%);
+  transform-origin: 50% 98%;
+}
+#v7-outro-kaka-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(12px 10px 22px rgba(68, 54, 40, 0.14));
+}

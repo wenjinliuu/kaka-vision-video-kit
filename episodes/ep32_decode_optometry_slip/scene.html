@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>EP32 · 查完视力只看1.0？验光单这4个字母才是关键！ (v7.0 Luminous Apple Studio)</title>
+<link rel="stylesheet" href="../../src/v7_kit/v7_base.css">
+</head>
+<body data-theme="sapphire-berry">
+<div id="root">
+  <div id="v7-aura-layer"></div>
+  <div class="v7-bg-orb" id="v7-orb-a"></div>
+  <div class="v7-bg-orb" id="v7-orb-b"></div>
+  <div class="v7-bg-orb" id="v7-orb-c"></div>
+
+  <div id="v7-top-bar">
+    <div class="v7-brand-pill"><span class="v7-brand-orb"></span>卡卡视光 · 视光小课堂</div>
+    <div id="v7-progress-pill"></div>
+  </div>
+
+  <div id="v7-header">
+    <div id="v7-eyebrow"></div>
+    <div id="v7-title"></div>
+    <div id="v7-subhead"></div>
+  </div>
+
+  <div id="v7-stage">
+    <div id="v7-art-frame">
+      <img id="v7-art-img" src="" alt="">
+      <div id="v7-art-sheen"></div>
+      <div id="v7-art-vignette"></div>
+    </div>
+  </div>
+
+  <canvas id="fx-canvas" width="1080" height="1920"></canvas>
+  <div id="v7-cards-layer"></div>
+
+  <div id="v7-kaka-host"><img id="v7-kaka-host-img" src="" alt="Teacher Kaka"></div>
+
+  <div id="v7-outro-stage">
+    <img id="v7-outro-bg" src="../../assets/v6_plates/v6_outro_gallery.jpg" alt="">
+    <div id="v7-outro-scrim"></div>
+    <div id="v7-outro-lockup">
+      <div class="outro-pill-kicker">KAKA VISION · 读懂验光单</div>
+      <div class="outro-h1">关注卡卡老师</div>
+      <div class="outro-sub">一眼看懂专业数据 · 科学守护孩子视力</div>
+    </div>
+    <div id="v7-outro-cta">
+      <div class="outro-cta-title">手里的验光单还是拿不准？</div>
+      <div class="outro-cta-note">把 S / C / A 数值发评论区，卡卡老师免费帮你读</div>
+    </div>
+    <div id="v7-outro-cast"></div>
+    <div id="v7-outro-contact"></div>
+    <div id="v7-outro-kaka-wrap"><img id="v7-outro-kaka-img" src="" alt=""></div>
+  </div>
+
+  <div id="v7-sub-dock">
+    <div class="v7-sub-meta">
+      <span id="v7-sub-badge" class="v7-sub-badge">卡卡老师讲解</span>
+      <span id="v7-eq" class="v7-eq"><span></span><span></span><span></span><span></span></span>
+    </div>
+    <div id="v7-sub-text"></div>
+  </div>
+</div>
+
+<script src="../../src/v7_kit/v7_engine.js"></script>
+<script>
+const fxCanvas = document.getElementById("fx-canvas");
+const fxCtx = fxCanvas.getContext("2d");
+
+const ART_MAP = {
+  card: "assets/s01_refraction_card.jpg",
+  sphere: "assets/s02_sphere_lens.jpg",
+  cyl: "assets/s03_cylinder_axis.jpg",
+  pd: "assets/s04_pd_ruler.jpg",
+  clinic: "assets/s05_clinic_phoropter.jpg",
+};
+
+const SCENES = {
+  S01_HOOK: {
+    step: 0, label: "4大字母", eyebrow: "DECODE SLIP · 建议家长收藏", tone: "",
+    title: '验光单全是英文像天书？<br>记住这 <span class="hl">4 个字母</span>秒懂',
+    sub: "30 秒拆解核心屈光参数，再也不用对着检查单发懵",
+    art: "card", artH: 560, zoomFrom: 1.02, zoomTo: 1.09, panY1: -8,
+    kwClass: "kw", badgeTone: "",
+    cards: `
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-4">
+          <div class="v7-glass-card center glow-accent" style="padding:18px 10px;" data-stagger="0.08">
+            <div class="v7-orb-icon">S</div>
+            <div class="v7-card-title" style="font-size:21px;">球镜</div>
+            <div class="v7-card-desc" style="font-size:15px;">近视 / 远视</div>
+          </div>
+          <div class="v7-glass-card center glow-coral" style="padding:18px 10px;" data-stagger="0.18">
+            <div class="v7-orb-icon coral">C</div>
+            <div class="v7-card-title" style="font-size:21px;">柱镜</div>
+            <div class="v7-card-desc" style="font-size:15px;">散光度数</div>
+          </div>
+          <div class="v7-glass-card center glow-violet" style="padding:18px 10px;" data-stagger="0.28">
+            <div class="v7-orb-icon violet">A</div>
+            <div class="v7-card-title" style="font-size:21px;">轴位</div>
+            <div class="v7-card-desc" style="font-size:15px;">散光方向</div>
+          </div>
+          <div class="v7-glass-card center glow-emerald" style="padding:18px 10px;" data-stagger="0.38">
+            <div class="v7-orb-icon emerald">PD</div>
+            <div class="v7-card-title" style="font-size:21px;">瞳距</div>
+            <div class="v7-card-desc" style="font-size:15px;">光心基准</div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawScanBeam(ctx, rect, s.sceneProg * 1.15, "#0A84FF", false);
+      V7.FX.drawSpecularSweep(ctx, rect, (s.sceneProg * 1.3) % 1);
+    },
+  },
+  S02_RL_S: {
+    step: 1, label: "球镜 S", eyebrow: "LETTER 01 · R 右眼 · L 左眼 · S 球镜", tone: "",
+    title: '字母 <span class="hl">S（球镜）</span><br>一眼分清近视与远视储备',
+    sub: "符号决定方向：减号（-）看近视，加号（+）看远视储备",
+    art: "sphere", artH: 565, zoomFrom: 1.02, zoomTo: 1.08,
+    kwClass: "kw", badgeTone: "",
+    cards: `
+      <div class="v7-float-chip" style="left:24px; top:24px;" data-stagger="0.14">
+        <span class="v7-orb-icon sm">R/L</span>R = 右眼（OD） · L = 左眼（OS）
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-2">
+          <div class="v7-glass-card col glow-accent" data-stagger="0.16">
+            <div class="v7-card-kicker">减号（-）代表近视</div>
+            <div class="v7-stat-num">-1.50</div>
+            <div class="v7-card-desc">即近视 150 度（数值乘 100 换算）</div>
+          </div>
+          <div class="v7-glass-card col glow-amber" data-stagger="0.32">
+            <div class="v7-card-kicker amber">加号（+）代表远视</div>
+            <div class="v7-stat-num amber">+1.00</div>
+            <div class="v7-card-desc">即远视储备 100 度（儿童天生余额）</div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawSunParticles(ctx, rect, s.t, "125, 211, 252", 14);
+      V7.FX.drawSpecularSweep(ctx, rect, (s.sceneProg * 1.2) % 1);
+    },
+  },
+  S03_C_A: {
+    step: 2, label: "散光 C·A", eyebrow: "LETTERS 02 & 03 · 散光成对出现", tone: "coral",
+    title: '<span class="hl-coral">C 柱镜</span>看散光度数<br><span class="hl-violet">A 轴位</span>锁散光方向',
+    sub: "配镜时轴位偏差哪怕几度，都可能引发明显头晕、重影与视疲劳",
+    art: "cyl", artH: 565, zoomFrom: 1.03, zoomTo: 1.09,
+    kwClass: "kw-coral", badgeTone: "coral",
+    cards: `
+      <div class="v7-float-chip vibrant-coral" style="right:24px; top:24px;" data-stagger="0.16">
+        <span class="v7-orb-icon sm coral">◎</span>示例：-0.75 × 180°
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-2">
+          <div class="v7-glass-card col glow-coral" data-stagger="0.14">
+            <div class="v7-orb-icon coral">C</div>
+            <div class="v7-card-title">柱镜 · 散光度数</div>
+            <div class="v7-card-desc">-0.75 = 散光 75 度，多源于角膜弧度不均</div>
+          </div>
+          <div class="v7-glass-card col glow-violet" data-stagger="0.30">
+            <div class="v7-orb-icon violet">A</div>
+            <div class="v7-card-title">轴位 · 0°～180°</div>
+            <div class="v7-card-desc">精确标明散光角度，加工必须毫米级对准</div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawFocusReticle(ctx, rect.x + rect.w * 0.5, rect.y + rect.h * 0.5, 86, s.t, "#FF2D55");
+    },
+  },
+  S04_PD_SE: {
+    step: 3, label: "瞳距与 SE", eyebrow: "LETTER 04 · 配镜加工与综合评估", tone: "emerald",
+    title: '<span class="hl-emerald">PD 瞳距</span>对准光心<br><span class="hl">SE</span> 估算综合屈光',
+    sub: "懂这两个参数，拿单子沟通医生和视光师一眼立显内行",
+    art: "pd", artH: 565, zoomFrom: 1.02, zoomTo: 1.09,
+    kwClass: "kw-emerald", badgeTone: "emerald",
+    cards: `
+      <div class="v7-bento-deck">
+        <div class="v7-bento-row cols-2">
+          <div class="v7-glass-card col glow-emerald" data-stagger="0.14">
+            <div class="v7-card-kicker emerald">PD · 瞳距（mm）</div>
+            <div class="v7-card-title">左右瞳孔中心间距</div>
+            <div class="v7-card-desc">决定镜片光学中心与瞳孔 1:1 精准重合</div>
+          </div>
+          <div class="v7-glass-card col glow-accent" data-stagger="0.30">
+            <div class="v7-card-kicker">SE · 等效球镜公式</div>
+            <div class="v7-stat-num" style="font-size:30px;">S + ½ C</div>
+            <div class="v7-card-desc">快速综合评估孩子当前的整体屈光状态</div>
+          </div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawScanBeam(ctx, rect, s.sceneProg * 1.1, "#00C795", true);
+      V7.FX.drawSunParticles(ctx, rect, s.t, "110, 231, 183", 12);
+    },
+  },
+  S05_CAUTION: {
+    step: 4, label: "终极避坑", eyebrow: "CRITICAL TIP · 千万别直接拿小票配镜", tone: "coral",
+    title: '<span class="hl-coral">电脑验光单 ≠ 配镜处方</span><br>一定要做综合评估',
+    sub: "儿童调节力极强，单靠机器小票容易偏高导致过矫配错镜",
+    art: "clinic", artH: 585, zoomFrom: 1.02, zoomTo: 1.09, panY1: -8,
+    kwClass: "kw-coral", badgeTone: "coral",
+    cards: `
+      <div class="v7-float-chip vibrant-coral" style="left:24px; top:24px;" data-stagger="0.14">
+        <span class="v7-orb-icon sm coral">!</span>电脑小票仅供参考 · 不可直接配镜
+      </div>
+      <div class="v7-bento-deck">
+        <div class="v7-hero-banner" data-stagger="0.22">
+          <div>
+            <div class="v7-card-kicker light">专业配镜黄金闭环</div>
+            <div class="v7-card-title lg light" style="margin-top:4px;">散瞳综合验光 + 眼轴长度 + 视功能</div>
+            <div class="v7-card-desc light" style="margin-top:6px;">三项数据齐备，才能开出最稳、最不伤眼的科学配镜处方</div>
+          </div>
+          <div class="v7-orb-icon" style="width:60px;height:60px;border-radius:18px;font-size:26px;background:rgba(255,255,255,0.24);box-shadow:none;">✓</div>
+        </div>
+      </div>`,
+    fx(ctx, s, rect) {
+      V7.FX.drawSpecularSweep(ctx, rect, (s.sceneProg * 1.25) % 1);
+      V7.FX.drawSunParticles(ctx, rect, s.t, "147, 197, 253", 14);
+    },
+  },
+};
+
+window.initEpisode = async function (payload) {
+  await V7.init(payload, ART_MAP);
+};
+
+window.renderFrame = function (state) {
+  const sc = SCENES[state.scene];
+  if (!sc) {
+    V7.FX.clear(fxCtx, fxCanvas, false);
+    V7.setProgress(5, 4, "免费读单", "");
+    V7.updateChrome(state, { mode: "outro", kwClass: "kw" });
+    return;
+  }
+
+  V7.setProgress(5, sc.step, sc.label, sc.tone);
+  V7.setHeader(sc.eyebrow, sc.title, sc.sub, sc.tone);
+  V7.setArtwork(sc.art, {
+    height: sc.artH,
+    prog: state.sceneProg,
+    elapsed: state.sceneElapsed,
+    zoomFrom: sc.zoomFrom,
+    zoomTo: sc.zoomTo,
+    panX1: sc.panX1 || 0,
+    panY1: sc.panY1 || 0,
+    rackFocus: true,
+  });
+  V7.setCards(state.scene, sc.cards, state.sceneElapsed);
+
+  V7.FX.clear(fxCtx, fxCanvas, true);
+  if (sc.fx) {
+    sc.fx(fxCtx, state, V7.getArtRect());
+  }
+  V7.updateChrome(state, { mode: "stage", kwClass: sc.kwClass, badgeTone: sc.badgeTone });
+};
+</script>
+</body>
+</html>

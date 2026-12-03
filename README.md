@@ -1,6 +1,6 @@
-# Kaka Vision Video Kit（卡卡视光短视频通用套件 · v5.0）
+# Kaka Vision Video Kit（卡卡视光短视频通用套件 · v7.0）
 
-一套面向 **卡卡老师《视光小课堂》** 的 **1080×1920 @ 30fps 竖屏视光科普短视频生产套件**。现已升级至 **v5.0 路线 A+ 标准**：采用 **高密度皮克斯 / Apple Health 级 3D 精绘分镜 + 2.5D 电影运镜 + 毫米级校准 HTML5 Canvas 实时光学动效 + 30fps 口型同步卡卡老师**（半身精讲 / 192px 动嘴圆形头像 / 落地实景全身结尾），彻底告别暗黑背景、简陋几何建模与刻板 PPT 模板。
+一套面向 **卡卡老师《视光小课堂》** 的 **1080×1920 @ 30fps 竖屏视光科普短视频生产套件**。现已升级至 **v7.0 流光苹果 3D（Luminous Apple Studio × Editorial 3D）标准**：采用 **高活力多色弥散光画布 + 高密度统一画风 AI 3D 精绘插图（每 8～12 秒换新图）+ 苹果 Liquid Glass 流体玻璃悬浮卡片与渐变胶囊 + 实时 Canvas 光学动效 + 全程半身 30fps 口型同步卡卡老师与落地实景片尾**，彻底告别发闷灰白底色与老式粗边框提示框。
 
 > 📘 **长期演进规划（A+ 主力标准 / B 谷歌 Veo 图生视频混剪 / C 后期 Blender 固定资产库）**：详见 [docs/PRODUCTION_ROADMAP.md](docs/PRODUCTION_ROADMAP.md)。
 
@@ -21,14 +21,19 @@ kaka-vision-video-kit/
 │   ├── synthesize_voice.py          # 多引擎配音脚本（默认 Edge zh-CN-XiaoyiNeural +8% -4Hz，支持分句纠音与变速）
 │   ├── audio_mix_v2.py              # 杂志科普风 BGM + 电影级 UI/光学音效混音 + 30fps 口型状态机
 │   ├── web_render_v2.py             # 30fps 多进程 Chromium 确定性渲染器（--keyframes 审片、0.0px 口型烘焙、零错校验与纯净 HTML 导出）
+│   ├── src/v7_kit/                  # v7.0 流光苹果 Liquid Glass 样式与 2.5D 3D 插图 + Canvas 光学动效引擎
 │   ├── render_core.py               # v1.0 PIL 通用 1080P 渲染核心（向后兼容）
 │   └── render_episode_template.py   # 分集最小模板
 ├── episodes/
 │   ├── ep05_* ~ ep12_*/             # 历代已验收分集工程（DOT 专题、角膜曲率与科学配镜专题）
-│   ├── ep13_binocular_vision_3d/    # EP13《视功能：被忽视的涨度数背后因素》v5.0 路线 A+ 标杆工程
-│   ├── ep14_paired_correctly/       # EP14《你的防控镜配对了吗？》v5.1 晨光琥珀参数解码与盲盒避坑篇
-│   ├── ep15_second_glasses_switch/  # EP15《第一副防控眼镜效果不好，第二副怎么换？》v5.1 翡翠薄荷三步诊断树篇
-│   └── ep16_high_curvature_guide/   # EP16《角膜曲率高，怎么选防控眼镜？》v5.1 薰衣草蓝光学天平与角膜地形图篇
+│   ├── ep13_* ~ ep16_*/             # v5.x 皮克斯 3D 视光专题（视功能、曲率选镜、换镜排查）
+│   ├── ep17_* ~ ep26_*/             # v6.1 极简光学 2D 物理引擎系列（基础避坑、散光、遗传、眼轴、参差）
+│   ├── ep27_kids_glasses_11_rules/  # EP27《孩子配眼镜必看 11 条终极攻略》v7.0 流光苹果 3D 旗舰版（12 组 3D 配图）
+│   ├── ep28_cycloplegia_truth/      # EP28《孩子散瞳验光，真的会伤眼睛吗？》v7.0 珊瑚晴空版
+│   ├── ep29_hyperopic_reserve/      # EP29《远视储备告急！3～12岁“眼睛余额”对照表》v7.0 翡翠暖阳版
+│   ├── ep30_atropine_guide/         # EP30《低浓度阿托品，到底是不是“近视神药”？》v7.0 极光紫青版
+│   ├── ep31_study_lamp_guide/       # EP31《护眼大路灯、台灯怎么选？4 个硬核指标》v7.0 蜜橘钴蓝版
+│   └── ep32_decode_optometry_slip/  # EP32《验光单看不懂？4 个字母秒懂孩子视力真相》v7.0 宝石莓果版
 ├── skills/
 │   └── kaka-vision-producer/
 │       └── SKILL.md                 # 标准化制作与验收 SOP（Agent Skill）
